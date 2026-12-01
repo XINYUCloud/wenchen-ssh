@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>FTP 文件管理 · 文谶SSH工作台</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/ftp.css" />
+  </head>
+  <body class="ftp-body">
+    <div class="ftp-shell">
+      <header class="ftp-head">
+        <div class="ftp-brand">
+          <img src="assets/logo.png" alt="" />
+          <span>FTP 文件管理</span>
+          <em>FTP / FTPS</em>
+        </div>
+        <div class="ftp-head-actions no-drag">
+          <button class="btn sm ghost" id="ftp-cloud-sync" title="用云端备份的 FTP 连接信息覆盖本地">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5A4.5 4.5 0 0 1 6 9.6a5.5 5.5 0 0 1 10.6-1.3A4 4 0 0 1 18 18.5" /><path d="M12 12.5v7" /><path d="m9 16.5 3 3 3-3" /></svg>
+            云端同步
+          </button>
+          <button class="btn sm" id="ftp-add">添加服务器</button>
+          <button class="ftp-win" id="ftp-min" aria-label="最小化">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <button class="ftp-win close" id="ftp-close" aria-label="关闭">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ftp-main">
+        <aside class="ftp-side">
+          <div class="ftp-server-list" id="ftp-server-list"></div>
+          <div class="ftp-side-foot">账号密码本地加密保存<br>云端备份需在设置中勾选「FTP 连接」</div>
+        </aside>
+
+        <section class="ftp-content">
+          <div class="ftp-placeholder" id="ftp-placeholder">从左侧选择 FTP 服务器开始浏览文件</div>
+          <div class="ftp-detail hidden" id="ftp-detail">
+            <header class="ftp-detail-head">
+              <div class="ftp-title-box">
+                <span class="ftp-dot" id="ftp-status-dot"></span>
+                <div>
+                  <div class="ftp-title" id="ftp-title">—</div>
+                  <div class="ftp-detail-sub" id="ftp-detail-sub">—</div>
+                </div>
+              </div>
+              <div class="ftp-detail-actions">
+                <button class="btn sm primary" id="ftp-connect-btn">连接</button>
+                <button class="btn sm primary hidden" id="ftp-connecting" disabled>连接中…</button>
+                <button class="btn sm ghost danger hidden" id="ftp-disconnect">断开</button>
+                <button class="btn sm" id="ftp-edit">编辑</button>
+                <button class="btn sm danger" id="ftp-delete">删除</button>
+              </div>
+            </header>
+            <div class="ftp-toolbar">
+              <button class="btn sm ghost" id="ftp-up" data-tip="上级目录">↑</button>
+              <input class="input mono" id="ftp-path" spellcheck="false" />
+              <button class="btn sm ghost" id="ftp-go">前往</button>
+              <button class="btn sm ghost" id="ftp-refresh">刷新</button>
+              <div class="grow"></div>
+              <button class="btn sm ghost" id="ftp-mkdir">新建文件夹</button>
+              <button class="btn sm" id="ftp-upload">上传</button>
+            </div>
+            <div class="ftp-work">
+              <div class="ftp-list" id="ftp-list">
+                <div class="ftp-empty">尚未连接</div>
+              </div>
+            </div>
+            <footer class="ftp-foot">
+              <span id="ftp-status">未连接</span>
+              <span class="grow"></span>
+              <button class="ftp-queue-toggle" id="ftp-queue-toggle" type="button">队列 <em id="ftp-queue-count">0</em></button>
+              <span id="ftp-count"></span>
+            </footer>
+            <div class="ftp-queue hidden" id="ftp-queue"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ 添加 / 编辑服务器 ============ -->
+    <div class="modal-backdrop" id="modal-ftp-form">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="ff-title">添加服务器</div>
+            <div class="modal-sub">账号密码以本地加密保险库保存；使用「云端同步」时会随云端加密备份一起同步</div>
+          </div>
+          <button class="icon-btn" data-close="modal-ftp-form">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label for="ff-name">名称</label>
+            <input class="input" id="ff-name" placeholder="如：站点资源服务器（可留空）" autocomplete="off" />
+          </div>
+          <div class="ff-row">
+            <div class="field grow">
+              <label for="ff-host">服务器</label>
+              <input class="input mono" id="ff-host" placeholder="ftp.example.com" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field ff-narrow">
+              <label for="ff-port">端口</label>
+              <input class="input mono" id="ff-port" type="number" min="1" max="65535" value="21" />
+            </div>
+          </div>
+          <div class="ff-row">
+            <div class="field grow">
+              <label for="ff-user">用户名</label>
+              <input class="input mono" id="ff-user" value="anonymous" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field ff-wide">
+              <label for="ff-secure">加密</label>
+              <select class="input" id="ff-secure">
+                <option value="none">FTP（明文）</option>
+                <option value="explicit">FTPS（显式）</option>
+                <option value="implicit">FTPS（隐式 990）</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ff-password">密码</label>
+            <input class="input mono" id="ff-password" type="password" autocomplete="new-password" spellcheck="false" />
+            <div class="hint" id="ff-password-hint"></div>
+          </div>
+          <div class="field">
+            <label for="ff-note">备注</label>
+            <input class="input" id="ff-note" placeholder="可留空" autocomplete="off" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <div class="ff-spacer"></div>
+          <button class="btn" data-close="modal-ftp-form">取消</button>
+          <button class="btn primary" id="ff-save">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 在线编辑文件 ============ -->
+    <div class="modal-backdrop" id="modal-ftp-edit">
+      <div class="modal wide ftp-editor">
+        <div class="modal-head">
+          <div class="ftp-editor-head">
+            <div class="modal-title" id="fe-title">编辑文件</div>
+            <div class="modal-sub" id="fe-sub">—</div>
+          </div>
+          <button class="icon-btn" id="fe-close" title="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body ftp-editor-body">
+          <textarea class="input mono ftp-editor-area" id="fe-content" spellcheck="false" wrap="off"></textarea>
+        </div>
+        <div class="modal-foot">
+          <span class="ftp-editor-hint" id="fe-hint"></span>
+          <div class="ff-spacer"></div>
+          <button class="btn" id="fe-cancel">取消</button>
+          <button class="btn primary" id="fe-save">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 文件对比 ============ -->
+    <div class="modal-backdrop" id="modal-diff">
+      <div class="modal wide">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="diff-title">文件对比</div>
+            <div class="modal-sub" id="diff-sub"></div>
+          </div>
+          <button class="icon-btn" data-close="modal-diff">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body diff-body">
+          <div class="diff-list" id="diff-list"></div>
+        </div>
+        <div class="modal-foot">
+          <span class="diff-legend"><em class="del">仅本地</em><em class="add">仅远端</em></span>
+          <div class="ff-spacer"></div>
+          <button class="btn" data-close="modal-diff">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用确认 ============ -->
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="confirm-title">确认操作</div>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" style="font-size: 12.5px; color: var(--text-2); line-height: 1.8"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="confirm-cancel">取消</button>
+          <button class="btn primary" id="confirm-ok">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用输入 ============ -->
+    <div class="modal-backdrop" id="modal-prompt">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="prompt-title">请输入</div>
+        </div>
+        <div class="modal-body">
+          <p id="prompt-message" style="font-size: 12px; color: var(--text-3); line-height: 1.7; margin-bottom: 12px"></p>
+          <div class="field">
+            <label id="prompt-label" for="prompt-input">值</label>
+            <input class="input" id="prompt-input" autocomplete="off" />
+            <div class="hint" id="prompt-hint"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="prompt-cancel">取消</button>
+          <button class="btn primary" id="prompt-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/ftp.js"></script>
+  </body>
+</html>

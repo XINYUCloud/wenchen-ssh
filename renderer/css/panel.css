@@ -1,0 +1,583 @@
+/* ============================================================
+   面板管理子窗口（宝塔 / 1Panel）
+   ============================================================ */
+
+.pn-body {
+  height: 100vh;
+  overflow: hidden;
+  /* 必须不透明：透明 body 与 acrylic 窗口材质合成时会丢失内容绘制（标题栏外整片空白） */
+  background: var(--bg-0);
+  color: var(--text);
+}
+
+.pn-shell {
+  position: relative;
+  /* 必须高于 body::before（fixed, z-index:0）的背景层，否则整片内容被盖住 */
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- 标题栏 ---------------- */
+.pn-head {
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 10, 12, 0.42);
+  backdrop-filter: blur(calc(var(--blur) + 6px)) saturate(150%);
+  -webkit-backdrop-filter: blur(calc(var(--blur) + 6px)) saturate(150%);
+  -webkit-app-region: drag;
+}
+[data-theme="light"] .pn-head {
+  background: rgba(255, 255, 255, 0.55);
+}
+.pn-head button {
+  -webkit-app-region: no-drag;
+}
+
+.pn-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.pn-brand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.pn-brand span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.pn-brand em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-4);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.pn-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pn-win {
+  width: 34px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pn-win:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.pn-win.close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------------- 主体布局 ---------------- */
+.pn-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.pn-side {
+  width: 236px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .pn-side {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.pn-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pn-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.pn-item:hover {
+  background: var(--surface-2);
+}
+.pn-item.active {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.pn-item .pn-item-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--text-4);
+}
+.pn-item.connected .pn-item-dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+.pn-item.busy .pn-item-dot {
+  background: var(--warn);
+  animation: pn-pulse 1s ease infinite;
+}
+.pn-item.error .pn-item-dot {
+  background: var(--danger);
+}
+@keyframes pn-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.pn-item-meta {
+  min-width: 0;
+  flex: 1;
+}
+.pn-item-name {
+  display: block;
+  font-size: 12.5px;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pn-item-addr {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pn-item-tag {
+  font-size: 9.5px;
+  color: var(--text-4);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  flex: none;
+}
+
+.pn-side-foot {
+  flex: none;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+/* ---------------- 内容区 ---------------- */
+.pn-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 未选中面板时的空态提示（与 FTP 窗一致） */
+.pn-select-hint {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.pn-select-hint.hidden {
+  display: none;
+}
+
+.pn-detail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pn-detail.hidden {
+  display: none;
+}
+
+.pn-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px 10px;
+}
+.pn-title-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.pn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-4);
+  flex: none;
+}
+.pn-dot.on {
+  background: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+.pn-dot.busy {
+  background: var(--warn);
+  animation: pn-pulse 1s ease infinite;
+}
+.pn-dot.error {
+  background: var(--danger);
+}
+.pn-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.pn-sub {
+  font-size: 11px;
+  color: var(--text-4);
+  margin-top: 2px;
+}
+.pn-detail-actions {
+  display: flex;
+  gap: 7px;
+  flex: none;
+}
+
+.pn-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+.pn-tab-list {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+}
+.pn-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-family: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.14s ease;
+}
+.pn-tab:hover {
+  color: var(--text-1);
+}
+.pn-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--text-1);
+}
+.pn-tab.hidden {
+  display: none;
+}
+
+.pn-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px 22px;
+}
+
+.pn-loading,
+.pn-error-box {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-3);
+  line-height: 1.9;
+}
+.pn-error-box {
+  color: var(--danger);
+}
+.pn-error-box .btn {
+  margin-top: 10px;
+}
+
+/* 概览卡片 */
+.pn-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+.pn-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 14px 15px;
+}
+.pn-card-label {
+  font-size: 10.5px;
+  color: var(--text-4);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.pn-card-value {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 7px;
+  line-height: 1.35;
+  word-break: break-all;
+}
+.pn-card-value.mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.pn-card-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 5px;
+  line-height: 1.6;
+}
+.pn-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.2);
+  overflow: hidden;
+  margin-top: 9px;
+}
+.pn-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--text-1);
+  border-radius: 999px;
+}
+
+.pn-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 20px 0 10px;
+}
+.pn-section-title:first-child {
+  margin-top: 0;
+}
+
+/* 表格 */
+.pn-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 12px;
+}
+.pn-table th,
+.pn-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+.pn-table th {
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-weight: 500;
+  font-size: 11px;
+}
+.pn-table tr:last-child td {
+  border-bottom: none;
+}
+.pn-table tbody tr:hover td {
+  background: var(--surface);
+}
+.pn-table .col-name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pn-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+.pn-badge.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.pn-badge.off {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pn-empty-row {
+  padding: 26px 0;
+  text-align: center;
+  color: var(--text-4);
+  font-size: 12px;
+}
+
+/* 表格行内操作 */
+.pn-op {
+  display: inline-flex;
+  gap: 6px;
+}
+.pn-op button {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 11px;
+  font-family: inherit;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease, border-color 0.13s ease;
+}
+.pn-op button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.pn-op button.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.pn-op button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------------- 表单弹窗 ---------------- */
+.pf-types {
+  display: flex;
+  gap: 10px;
+}
+.pf-type {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.pf-type strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.pf-type span {
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+.pf-type.active {
+  border-color: var(--text-2);
+  background: var(--surface-3);
+}
+
+.pf-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.pf-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.pf-row .narrow {
+  width: 110px;
+  flex: none;
+}
+.pf-optional {
+  font-size: 10px;
+  color: var(--text-4);
+  margin-left: 6px;
+  font-weight: normal;
+}
+.pf-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  padding-bottom: 9px;
+  flex: none;
+}
+.pf-check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--text-1);
+}
+.pf-spacer {
+  flex: 1;
+}
+.pf-test-result {
+  min-height: 18px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.pf-test-result.ok {
+  color: var(--ok);
+}
+.pf-test-result.err {
+  color: var(--danger);
+}

@@ -1,0 +1,625 @@
+/* ============================================================
+   FTP 文件管理子窗口（与面板管理子窗口同款布局）
+   ============================================================ */
+
+.ftp-body {
+  height: 100vh;
+  overflow: hidden;
+  /* 必须不透明：透明 body 与 acrylic 窗口材质合成时会丢失内容绘制 */
+  background: var(--bg-0);
+  color: var(--text);
+}
+
+.ftp-shell {
+  position: relative;
+  /* 必须高于 body::before（fixed, z-index:0）的背景层，否则整片内容被盖住 */
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- 标题栏 ---------------- */
+.ftp-head {
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 10, 12, 0.42);
+  backdrop-filter: blur(calc(var(--blur) + 6px)) saturate(150%);
+  -webkit-backdrop-filter: blur(calc(var(--blur) + 6px)) saturate(150%);
+  -webkit-app-region: drag;
+}
+[data-theme="light"] .ftp-head {
+  background: rgba(255, 255, 255, 0.55);
+}
+.ftp-head button {
+  -webkit-app-region: no-drag;
+}
+
+.ftp-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.ftp-brand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.ftp-brand span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ftp-brand em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-4);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.ftp-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ftp-win {
+  width: 34px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ftp-win:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.ftp-win.close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------------- 主体布局 ---------------- */
+.ftp-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.ftp-side {
+  width: 236px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+[data-theme="light"] .ftp-side {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.ftp-server-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ftp-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.ftp-item:hover {
+  background: var(--surface-2);
+}
+.ftp-item.active {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.ftp-item .ftp-item-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--text-4);
+}
+.ftp-item.connected .ftp-item-dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+.ftp-item.busy .ftp-item-dot {
+  background: var(--warn);
+  animation: ftp-pulse 1s ease infinite;
+}
+.ftp-item.error .ftp-item-dot {
+  background: var(--danger);
+}
+@keyframes ftp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.ftp-item-meta {
+  min-width: 0;
+  flex: 1;
+}
+.ftp-item-name {
+  display: block;
+  font-size: 12.5px;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ftp-item-addr {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ftp-item-tag {
+  font-size: 9.5px;
+  color: var(--text-4);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  flex: none;
+}
+
+.ftp-side-foot {
+  flex: none;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+/* ---------------- 内容区 ---------------- */
+.ftp-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ftp-placeholder {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-4);
+}
+
+.ftp-detail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ftp-detail.hidden {
+  display: none;
+}
+
+.ftp-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px 10px;
+}
+.ftp-title-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.ftp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-4);
+  flex: none;
+}
+.ftp-dot.on {
+  background: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+.ftp-dot.busy {
+  background: var(--warn);
+  animation: ftp-pulse 1s ease infinite;
+}
+.ftp-dot.error {
+  background: var(--danger);
+}
+.ftp-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ftp-detail-sub {
+  font-size: 11px;
+  color: var(--text-4);
+  margin-top: 2px;
+}
+.ftp-detail-actions {
+  display: flex;
+  gap: 7px;
+  flex: none;
+}
+
+.ftp-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.ftp-toolbar .grow {
+  flex: 1;
+}
+.ftp-toolbar #ftp-path {
+  flex: 1;
+  height: 28px;
+  font-size: 11.5px;
+}
+
+.ftp-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 18px 12px;
+}
+
+.ftp-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-4);
+  font-size: 12px;
+}
+
+.ftp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: default;
+}
+.ftp-row:hover {
+  background: var(--surface-2);
+}
+.ftp-row .f-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ftp-row .f-size {
+  width: 96px;
+  text-align: right;
+  color: var(--text-4);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+}
+.ftp-row .f-ops {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+}
+.ftp-row:hover .f-ops {
+  opacity: 1;
+}
+.ftp-row .f-ops button {
+  border: none;
+  background: transparent;
+  color: var(--text-4);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ftp-row .f-ops button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.ftp-row .f-ops button.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ftp-foot {
+  flex: none;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+.ftp-foot .grow {
+  flex: 1;
+}
+
+/* ---------------- 表单弹窗 ---------------- */
+.ff-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.ff-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.ff-narrow {
+  width: 110px;
+  flex: none;
+}
+.ff-wide {
+  width: 170px;
+  flex: none;
+}
+.ff-spacer {
+  flex: 1;
+}
+
+/* ---------------- 在线编辑 ---------------- */
+.btn.busy {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.ftp-editor {
+  height: min(74vh, 660px);
+}
+.ftp-editor-head {
+  min-width: 0;
+}
+.ftp-editor-head .modal-title,
+.ftp-editor-head .modal-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 640px;
+}
+.ftp-editor-body {
+  padding: 12px 16px;
+  display: flex;
+  min-height: 0;
+}
+.ftp-editor-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  padding: 12px 14px;
+  font-family: var(--font-mono, "Cascadia Mono", Consolas, monospace);
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.ftp-editor-area:focus {
+  outline: none;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+.ftp-editor-hint {
+  font-size: 11px;
+  color: var(--text-4);
+}
+.ftp-editor-hint.dirty {
+  color: var(--warn);
+}
+
+/* ============================================================
+   v1.4.0：目录树 / 传输队列 / 文件对比
+   ============================================================ */
+.ftp-work {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.ftp-queue-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.ftp-queue-toggle:hover {
+  color: var(--text);
+}
+.ftp-queue-toggle em {
+  font-style: normal;
+  color: var(--text-2);
+}
+.ftp-queue {
+  flex: none;
+  max-height: 140px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  padding: 5px 12px 8px;
+}
+.ftp-queue.hidden {
+  display: none;
+}
+.ftp-queue .q-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.ftp-queue .q-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftp-queue .q-bar {
+  flex: none;
+  width: 110px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.ftp-queue .q-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #6f7bff;
+}
+.ftp-queue .q-item.done .q-bar i {
+  background: #4caf7d;
+}
+.ftp-queue .q-pct {
+  flex: none;
+  width: 34px;
+  text-align: right;
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono, Consolas, monospace);
+}
+
+/* 对比 */
+.modal.wide {
+  width: min(880px, 92vw);
+}
+.diff-body {
+  padding: 0 !important;
+  max-height: 62vh;
+  overflow: auto;
+  background: var(--surface);
+}
+.diff-list {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.diff-line {
+  display: flex;
+  gap: 8px;
+  padding: 1px 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.diff-line.del {
+  background: rgba(217, 83, 79, 0.16);
+  color: #ffb4b0;
+}
+[data-theme='light'] .diff-line.del {
+  color: #9c2020;
+}
+.diff-line.add {
+  background: rgba(76, 175, 125, 0.16);
+  color: #a9e6c0;
+}
+[data-theme='light'] .diff-line.add {
+  color: #14603a;
+}
+.diff-sign {
+  flex: none;
+  width: 10px;
+  color: inherit;
+  opacity: 0.8;
+}
+.diff-legend {
+  font-size: 10.5px;
+  color: var(--text-3);
+  display: flex;
+  gap: 10px;
+}
+.diff-legend em {
+  font-style: normal;
+}
+.diff-legend em.del {
+  color: #d9534f;
+}
+.diff-legend em.add {
+  color: #4caf7d;
+}
+
+/* 权限编辑 */
+.chmod-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chmod-row {
+  display: grid;
+  grid-template-columns: 46px repeat(3, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.chmod-head {
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+.chmod-cell {
+  display: flex;
+  justify-content: center;
+  padding: 5px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.chmod-cell:hover {
+  border-color: var(--border-strong);
+}
+.chmod-cell input {
+  accent-color: #6f7bff;
+}

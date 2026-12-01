@@ -1,0 +1,37 @@
+# 文谶 SSH 工作台 · 云端保险库
+# 关闭目录列表，禁止通过 HTTP 直接访问 SQL 文件、lib/ 目录与配置文件。
+# 注意：PHP 内部 include 不受此限制影响。
+
+Options -Indexes
+AddDefaultCharset UTF-8
+
+# Apache + PHP-FPM/CGI 环境下把 Authorization 头透传给 PHP，保证 Bearer 鉴权可用
+<IfModule mod_setenvif.c>
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|md|log|ini|bak|env)$">
+        Require all denied
+    </FilesMatch>
+    <Files "config.php">
+        Require all denied
+    </Files>
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(sql|md|log|ini|bak|env)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+    <Files "config.php">
+        Order allow,deny
+        Deny from all
+    </Files>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # 禁止直接请求 lib/ 下的 PHP 文件
+    RewriteRule ^lib(/|$) - [F,L]
+</IfModule>

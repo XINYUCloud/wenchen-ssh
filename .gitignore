@@ -1,0 +1,33 @@
+# 依赖与构建产物
+node_modules/
+build-out/
+build-release/
+build-r*/
+release/
+dist/
+*.exe
+*.blockmap
+*.zip
+*.wgt
+
+# 本地调试、截图与临时数据
+.tmp/
+.screenshots/
+.workbuddy/
+*.log
+*.cast
+*.png
+*.jpg
+!renderer/assets/*.png
+
+# 私密配置与运行时数据
+server/config.local.php
+*.local.*
+.env
+*.key
+ai-key.json
+vault.json
+
+# 系统文件
+.DS_Store
+Thumbs.db

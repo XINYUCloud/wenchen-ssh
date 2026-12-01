@@ -1,0 +1,268 @@
+/* SFTP 双栏窗口 */
+body[data-window='sftp'] {
+  overflow: hidden;
+}
+
+.sftp-shell {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- 顶部 ---------------- */
+.sftp-head {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sftp-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.sftp-brand em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-3);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sftp-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sftp-head-actions select {
+  width: 190px;
+  height: 27px;
+}
+.sftp-head .ftp-win {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.sftp-head .ftp-win:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sftp-head .ftp-win.close:hover {
+  background: #d9534f;
+  color: #fff;
+}
+
+/* ---------------- 主体 ---------------- */
+.sftp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0;
+}
+
+.pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+.pane:last-child {
+  border-right: none;
+}
+.pane-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.pane-tag {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.pane-tag.remote {
+  color: #8a93ff;
+  border-color: rgba(111, 123, 255, 0.4);
+}
+.pane-head input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+}
+.pane-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: default;
+  user-select: none;
+}
+.row:hover {
+  background: var(--surface-2);
+}
+.row.selected {
+  background: rgba(111, 123, 255, 0.16);
+  color: var(--text);
+}
+.row .r-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+.row.is-dir .r-icon {
+  color: #e5b567;
+}
+.row .r-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .r-size {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--text-4);
+  font-family: var(--font-mono, Consolas, monospace);
+}
+.pane-empty {
+  padding: 28px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.pane-mid {
+  flex: none;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 10px;
+  border-right: 1px solid var(--border);
+  background: rgba(127, 127, 140, 0.04);
+}
+.pane-mid .btn {
+  width: 100%;
+  justify-content: center;
+}
+.pane-mid-ops {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pane-mid-ops .btn {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+/* ---------------- 底部 / 队列 ---------------- */
+.sftp-foot {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.foot-right {
+  margin-left: auto;
+}
+.foot-right .btn {
+  height: 22px;
+  font-size: 11px;
+}
+.foot-right em {
+  font-style: normal;
+  color: var(--text-2);
+}
+.sftp-queue {
+  flex: none;
+  max-height: 168px;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+  padding: 6px 10px;
+}
+.sftp-queue.hidden {
+  display: none;
+}
+.q-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.q-item .q-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-bar {
+  flex: none;
+  width: 120px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.q-bar i {
+  display: block;
+  height: 100%;
+  background: #6f7bff;
+  width: 0;
+}
+.q-item.done .q-bar i {
+  background: #4caf7d;
+}
+.q-item.error .q-bar i {
+  background: #d9534f;
+}
+.q-pct {
+  flex: none;
+  width: 38px;
+  text-align: right;
+  font-size: 10.5px;
+  color: var(--text-3);
+  font-family: var(--font-mono, Consolas, monospace);
+}

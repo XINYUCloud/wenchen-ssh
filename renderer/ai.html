@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>AI 助手 · 文谶SSH工作台</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/ai.css" />
+  </head>
+  <body class="ai-body">
+    <div class="ai-shell">
+      <header class="ai-head">
+        <div class="ai-brand">
+          <span class="ai-mark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17l-1.9-4.8L5.2 10.3l4.9-1.9z" />
+              <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+            </svg>
+          </span>
+          <span class="ai-title">AI 助手</span>
+          <button class="ai-model" id="ai-model-tag" data-tip="点击切换模型">
+            <span id="ai-model-name">—</span>
+            <svg class="ai-model-chev" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        </div>
+        <div class="ai-actions">
+          <button class="ai-icon on" id="ai-pin" data-tip="取消置顶">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6l-.8 6.2 3.3 3.3V15H6.5v-2.5l3.3-3.3L9 3z" /><path d="M12 15v6" />
+            </svg>
+          </button>
+          <button class="ai-icon" id="ai-settings" data-tip="AI 设置">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.7l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+          </button>
+          <button class="ai-icon hidden" id="ai-diagnose" data-tip="一键故障诊断">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+          </button>
+          <button class="ai-icon hidden" id="ai-report" data-tip="生成巡检周报">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          </button>
+          <button class="ai-icon hidden" id="ai-compare" data-tip="多模型对比">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="7.5" height="16" rx="1.6"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.6"/></svg>
+          </button>
+          <button class="ai-icon hidden" id="ai-export" data-tip="导出最近回答">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+          </button>
+          <button class="ai-icon hidden" id="ai-clear" data-tip="清空对话">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 7h14M9.5 7V5h5v2M7 7l.8 12.2A1.8 1.8 0 0 0 9.6 21h4.8a1.8 1.8 0 0 0 1.8-1.8L17 7" />
+            </svg>
+          </button>
+          <button class="ai-icon" id="ai-more" data-tip="更多功能">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>
+          </button>
+          <button class="ai-icon close" id="ai-close" data-tip="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ai-chat" id="ai-chat"></div>
+
+      <!-- 模型切换 -->
+      <div class="ai-model-pop hidden" id="ai-model-pop">
+        <div class="ai-model-pop-head">
+          <input class="ai-model-search" id="ai-model-search" placeholder="搜索模型…" spellcheck="false" autocomplete="off" />
+          <button class="ai-model-reload" id="ai-model-reload" data-tip="重新拉取">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4.5h-4.5" />
+            </svg>
+          </button>
+        </div>
+        <div class="ai-model-status" id="ai-model-status">正在读取模型列表…</div>
+        <div class="ai-model-list" id="ai-model-list"></div>
+      </div>
+
+      <div class="ai-gate hidden" id="ai-gate">
+        <div class="ai-gate-box">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17l-1.9-4.8L5.2 10.3l4.9-1.9z" />
+          </svg>
+          <div class="ai-gate-title">AI 助手尚未启用</div>
+          <div class="ai-gate-sub" id="ai-gate-sub">请先在「设置 → AI」中选择提供商并填写模型与 API Key</div>
+          <button class="btn primary" id="ai-gate-go">前往设置</button>
+        </div>
+      </div>
+
+      <div class="ai-compare-mask hidden" id="ai-compare-mask">
+        <div class="ai-compare-panel">
+          <div class="ai-compare-title">多模型对比</div>
+          <div class="ai-compare-row">
+            <label>模型 A</label>
+            <select class="ai-select" id="ai-cmp-a"></select>
+          </div>
+          <div class="ai-compare-row">
+            <label>模型 B</label>
+            <select class="ai-select" id="ai-cmp-b"></select>
+          </div>
+          <div class="ai-compare-ops">
+            <button class="btn sm" id="ai-cmp-cancel">取消</button>
+            <button class="btn sm primary" id="ai-cmp-run">开始对比</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="ai-compose">
+        <div class="ai-input-wrap">
+          <textarea id="ai-input" rows="1" placeholder="问点什么…（Enter 发送，Shift + Enter 换行）" spellcheck="false"></textarea>
+          <button class="ai-send" id="ai-send" aria-label="发送">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 12 20 4.5 14.5 20l-2.2-5.3z" /><path d="M12.3 14.7 20 4.5" />
+            </svg>
+          </button>
+        </div>
+        <div class="ai-foot">
+          <button class="ai-tag" id="ai-approval-tag" data-tip="点击修改审批方式">手动审批</button>
+          <span class="grow"></span>
+          <span class="ai-status" id="ai-status"></span>
+        </div>
+      </footer>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/ai.js"></script>
+  </body>
+</html>

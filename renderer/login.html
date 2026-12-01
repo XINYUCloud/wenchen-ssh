@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: https:; connect-src 'none'; font-src 'self' file: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录 · 文谶SSH工作台</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/login.css" />
+  </head>
+  <body class="login-body">
+    <div class="login-shell">
+      <header class="login-titlebar">
+        <div class="login-brand">
+          <img src="assets/logo.png" alt="文谶" />
+          <span>文谶SSH工作台</span>
+        </div>
+        <button class="login-close" id="login-close" type="button" title="关闭">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="login-main">
+        <div class="login-heading">
+          <h1>登录账号</h1>
+          <p>登录后即可使用云端加密备份，本地数据始终加密保存在本机。</p>
+        </div>
+
+        <button class="provider-btn" id="login-wenchen" type="button">
+          <span class="provider-icon">
+            <img src="assets/provider-wenchen.png" alt="" />
+          </span>
+          <span class="provider-text">
+            <b>文谶账号</b>
+            <em>浏览器授权，无需输入密码</em>
+          </span>
+          <span class="provider-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="provider-btn" id="login-xgorb" type="button">
+          <span class="provider-icon">
+            <img src="assets/provider-xgorb.png" alt="" />
+          </span>
+          <span class="provider-text">
+            <b>X-GORB Account</b>
+            <em>系统浏览器 + 协议回调授权</em>
+          </span>
+          <span class="provider-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <p class="login-hint">两个账号互斥：登录一个会自动退出另一个。</p>
+        <div class="login-status" id="login-status"></div>
+      </main>
+
+      <footer class="login-footer">授权通过系统浏览器完成，应用不保存账号密码</footer>
+    </div>
+
+    <script src="js/login.js"></script>
+  </body>
+</html>

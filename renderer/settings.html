@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: https:; connect-src 'none'; font-src 'self' file: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>设置 · 文谶SSH工作台</title>
+    <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+  </head>
+  <body class="settings-body">
+    <div class="settings-app">
+      <header class="settings-titlebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="assets/logo.png" alt="文谶" />
+          </div>
+          <div>
+            <span class="brand-name">设置</span>
+            <span class="brand-sub">文谶SSH工作台</span>
+          </div>
+        </div>
+        <div class="grow"></div>
+        <div class="window-controls">
+          <button id="st-win-min" aria-label="最小化">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <button id="st-win-close" class="close" aria-label="关闭">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settings-nav">
+          <button class="nav-item active" data-section="account">账户</button>
+          <button class="nav-item" data-section="appearance">外观</button>
+          <button class="nav-item" data-section="terminal">终端</button>
+          <button class="nav-item" data-section="connection">连接</button>
+          <button class="nav-item" data-section="security">安全</button>
+          <button class="nav-item" data-section="keys">密钥</button>
+          <button class="nav-item" data-section="cloud">云端同步</button>
+          <button class="nav-item" data-section="ai">AI 助手</button>
+          <button class="nav-item" data-section="update">更新</button>
+          <button class="nav-item" data-section="data">数据</button>
+          <button class="nav-item" data-section="shortcuts">快捷键</button>
+          <button class="nav-item" data-section="about">关于</button>
+          <div class="nav-foot" id="st-version">v1.0.0</div>
+        </nav>
+
+        <main class="settings-main" id="settings-main">
+          <section class="settings-section active" data-section="account">
+            <div class="settings-head">
+              <h1>账户</h1>
+            </div>
+            <div class="settings-card account-card">
+              <div class="account-avatar" id="st-avatar">
+                <img class="provider-logo" id="st-avatar-logo" src="assets/provider-wenchen.png" alt="" />
+              </div>
+              <div class="account-info">
+                <div class="account-name" id="st-user-name">未登录</div>
+                <div class="account-mail" id="st-user-email">登录任一账号后可启用云端加密备份</div>
+              </div>
+              <div class="account-actions">
+                <button class="btn primary" id="st-login">登录</button>
+                <button class="btn hidden" id="st-switch">切换账号</button>
+                <button class="btn ghost hidden" id="st-logout">退出登录</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="appearance">
+            <div class="settings-head">
+              <h1>外观</h1>
+              <p>深色 / 浅色两套中性灰阶，毛玻璃强度固定，不再提供调节。</p>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">主题</div>
+                  <div class="card-sub">深色 / 浅色，中性灰阶</div>
+                </div>
+                <div class="segmented" id="st-theme">
+                  <button data-theme-val="dark">深色</button>
+                  <button data-theme-val="light">浅色</button>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">界面字体</div>
+                  <div class="card-sub">应用于侧栏、按钮、面板等界面文字（终端字体单独设置），读取本机已安装字体</div>
+                </div>
+                <select class="select" id="st-ui-font">
+                  <option value="">跟随系统</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="terminal">
+            <div class="settings-head">
+              <h1>终端</h1>
+              <p>仅保留三项必要设置，其余按默认值渲染。</p>
+            </div>
+            <div class="settings-card">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="st-font-size">字号</label>
+                  <input class="input mono" id="st-font-size" type="number" min="10" max="24" step="0.5" />
+                </div>
+                <div class="field">
+                  <label for="st-term-theme">终端主题</label>
+                  <select class="select" id="st-term-theme">
+                    <option value="auto">跟随界面主题</option>
+                    <option value="mono-dark">中性深色</option>
+                    <option value="mono-light">中性浅色</option>
+                    <option value="paper">纸张</option>
+                    <option value="nord">Nord</option>
+                    <option value="dracula">Dracula</option>
+                    <option value="one-dark">One Dark</option>
+                    <option value="solarized-light">Solarized Light</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="st-font-family">字体</label>
+                  <select class="select" id="st-font-family">
+                    <option value="">跟随系统</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">选中即复制</div>
+                  <div class="card-sub">选中文本后自动写入系统剪贴板</div>
+                </div>
+                <button class="switch" id="st-copy-select" type="button" data-key="terminal.copyOnSelect"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">多行粘贴确认</div>
+                  <div class="card-sub">粘贴包含换行的文本时二次确认</div>
+                </div>
+                <button class="switch" id="st-confirm-paste" type="button" data-key="terminal.confirmMultilinePaste"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">Tab 历史补全</div>
+                  <div class="card-sub">按 Tab 时用本机命令历史与片段补全当前命令；无匹配时交回 shell</div>
+                </div>
+                <button class="switch" id="st-history-complete" type="button" data-key="terminal.historyComplete"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">显示片段工具条</div>
+                  <div class="card-sub">终端上方列出常用命令片段，点击即注入</div>
+                </div>
+                <button class="switch" id="st-snippet-bar" type="button" data-key="terminal.snippetBar"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">恢复上次会话</div>
+                  <div class="card-sub">启动时自动重开上次的标签页与本地终端</div>
+                </div>
+                <button class="switch" id="st-restore-tabs" type="button" data-key="ui.restoreTabs"></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="connection">
+            <div class="settings-head">
+              <h1>连接</h1>
+              <p>全局默认值。每台主机可单独覆盖超时与保活间隔。</p>
+            </div>
+            <div class="settings-card">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="st-ready-timeout">连接超时（毫秒）</label>
+                  <input class="input mono" id="st-ready-timeout" type="number" min="3000" max="180000" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="st-keepalive">保活间隔（毫秒）</label>
+                  <input class="input mono" id="st-keepalive" type="number" min="0" max="120000" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="st-reconnect-attempts">自动重连次数</label>
+                  <input class="input mono" id="st-reconnect-attempts" type="number" min="0" max="10" />
+                </div>
+                <div class="field">
+                  <label for="st-default-port">默认端口</label>
+                  <input class="input mono" id="st-default-port" type="number" min="1" max="65535" />
+                </div>
+                <div class="field full">
+                  <label for="st-default-user">默认用户名</label>
+                  <input class="input mono" id="st-default-user" spellcheck="false" />
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">断线自动重连</div>
+                  <div class="card-sub">非主动断开时按次数退避重连</div>
+                </div>
+                <button class="switch" id="st-auto-reconnect" type="button" data-key="ssh.autoReconnect"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">主机指纹校验（TOFU）</div>
+                  <div class="card-sub">首次连接记录指纹，之后密钥变更直接拒绝并提示，防中间人</div>
+                </div>
+                <button class="switch" id="st-tofu" type="button" data-key="security.tofu"></button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">高危命令拦截</div>
+                  <div class="card-sub">rm -rf /、mkfs、dd 写盘、关机重启等执行前二次确认并记录审计</div>
+                </div>
+                <button class="switch" id="st-block-dangerous" type="button" data-key="security.blockDangerous"></button>
+              </div>
+              <div class="field" style="padding: 4px 2px 2px">
+                <label for="st-dangerous-patterns">自定义高危规则（每行一个正则）</label>
+                <textarea class="input mono" id="st-dangerous-patterns" rows="3" spellcheck="false" placeholder="例：\bdropdb\b"></textarea>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">资源阈值告警</div>
+                  <div class="card-sub">CPU、内存或磁盘超过阈值时提醒，恢复后再提醒一次</div>
+                </div>
+                <button class="switch" id="st-alert-enabled" type="button" data-key="monitor.alerts.enabled"></button>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="st-alert-cpu">CPU 阈值（%）</label>
+                  <input class="input mono" id="st-alert-cpu" type="number" min="1" max="100" step="1" />
+                </div>
+                <div class="field">
+                  <label for="st-alert-mem">内存阈值（%）</label>
+                  <input class="input mono" id="st-alert-mem" type="number" min="1" max="100" step="1" />
+                </div>
+                <div class="field">
+                  <label for="st-alert-disk">磁盘阈值（%）</label>
+                  <input class="input mono" id="st-alert-disk" type="number" min="1" max="100" step="1" />
+                </div>
+                <div class="field">
+                  <label for="st-alert-cooldown">冷却时间（分钟）</label>
+                  <input class="input mono" id="st-alert-cooldown" type="number" min="0" max="1440" step="1" />
+                </div>
+                <div class="field">
+                  <label for="st-alert-channel">通知方式</label>
+                  <select class="select" id="st-alert-channel">
+                    <option value="both">应用内 Toast + 托盘气泡</option>
+                    <option value="toast">仅应用内 Toast</option>
+                    <option value="tray">仅托盘气泡</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-sub" style="margin-top: 6px">磁盘按使用率最高的分区判定；监控关闭时不做任何判定</div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="security">
+            <div class="settings-head">
+              <h1>安全</h1>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">系统凭据保护</div>
+                  <div class="card-sub" id="st-vault-key">—</div>
+                </div>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">已保存条目</div>
+                  <div class="card-sub" id="st-vault-counts">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">主密码</div>
+                  <div class="card-sub">启用后，启动应用需要输入主密码才能解密本地保险库。请妥善保管，遗失后无法恢复。</div>
+                </div>
+                <div class="row">
+                  <button class="btn" id="st-set-master">设置 / 修改</button>
+                  <button class="btn ghost" id="st-remove-master">移除</button>
+                </div>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">立即锁定</div>
+                  <div class="card-sub">清除内存中的解密数据，需重新输入主密码</div>
+                </div>
+                <button class="btn" id="st-lock">锁定保险库</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="keys">
+            <div class="settings-head">
+              <h1>SSH 密钥</h1>
+              <p>在应用内生成或导入私钥，查看指纹，并一键加入系统 SSH agent。私钥只保存在本地保险库中。</p>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">生成 ed25519 密钥</div>
+                  <div class="card-sub">生成后可直接复制公钥到服务器的 ~/.ssh/authorized_keys</div>
+                </div>
+                <div class="row">
+                  <input class="input" id="st-key-name" placeholder="密钥名称（可选）" style="width: 150px" />
+                  <button class="btn primary" id="st-key-generate">生成</button>
+                </div>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">导入已有私钥</div>
+                  <div class="card-sub">支持 OpenSSH 与 PEM 格式，导入后同样可加入 agent</div>
+                </div>
+                <button class="btn" id="st-key-import">选择文件</button>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div id="st-keys"><div class="record-empty">加载中…</div></div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="cloud">
+            <div class="settings-head">
+              <h1>云端同步</h1>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">备份范围</div>
+                  <div class="card-sub">选择参与云端备份的数据类别；手动备份与自动备份都使用该范围</div>
+                </div>
+              </div>
+              <div class="scope-grid">
+                <label class="scope-item"><input type="checkbox" id="st-scope-hosts" data-scope="hosts" /><span>主机</span></label>
+                <label class="scope-item"><input type="checkbox" id="st-scope-groups" data-scope="groups" /><span>分组</span></label>
+                <label class="scope-item"><input type="checkbox" id="st-scope-snippets" data-scope="snippets" /><span>片段</span></label>
+                <label class="scope-item"><input type="checkbox" id="st-scope-tunnels" data-scope="tunnels" /><span>隧道</span></label>
+                <label class="scope-item"><input type="checkbox" id="st-scope-panels" data-scope="panels" /><span>面板</span></label>
+                <label class="scope-item"><input type="checkbox" id="st-scope-ftpServers" data-scope="ftpServers" /><span>FTP 连接</span></label>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">自动云备份</div>
+                  <div class="card-sub">开启后在数据变更时按上方备份范围自动加密上传，默认关闭</div>
+                </div>
+                <button class="switch" id="st-cloud-auto" type="button" data-key="cloud.autoSync"></button>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">手动同步</div>
+                  <div class="card-sub" id="st-cloud-state">未登录账号，登录后即可使用</div>
+                </div>
+              </div>
+              <div class="cloud-actions">
+                <button class="btn primary" id="st-cloud-push">加密上传所选</button>
+                <button class="btn" id="st-cloud-pull-merge">拉取并合并所选</button>
+                <button class="btn" id="st-cloud-pull-replace">覆盖本地所选</button>
+              </div>
+              <div class="cloud-quota" id="st-cloud-quota">云端占用 —</div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">云端数据</div>
+                  <div class="card-sub" id="st-cloud-data-sub">先查看云端保存的数据，勾选单条或多条后点击「删除云端所选」</div>
+                </div>
+                <button class="btn" id="st-cloud-inspect">查看云端数据</button>
+              </div>
+              <div class="st-cloud-data hidden" id="st-cloud-data"></div>
+              <div class="cloud-actions hidden" id="st-cloud-clear-row">
+                <button class="btn danger" id="st-cloud-remove">删除云端所选</button>
+                <button class="btn ghost" id="st-cloud-clear">清空云端全部数据</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="ai">
+            <div class="settings-head">
+              <h1>AI 助手</h1>
+              <p>配置 AI 提供商与模型后，主窗口与迷你窗口标题栏的 AI 图标即可打开 AI 助手迷你窗口。API Key 单独加密保存在本机，不写入设置文件。</p>
+            </div>
+            <div class="settings-card">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="st-ai-provider">提供商</label>
+                  <select class="input" id="st-ai-provider"></select>
+                  <div class="hint">全部走 OpenAI 兼容接口，也可选「自定义」填任意地址</div>
+                </div>
+                <div class="field">
+                  <label for="st-ai-model">模型</label>
+                  <input class="input mono" id="st-ai-model" placeholder="如 deepseek-chat" spellcheck="false" autocomplete="off" />
+                  <div class="hint" id="st-ai-model-hint">留空则使用该提供商的默认模型</div>
+                </div>
+                <div class="field full">
+                  <label for="st-ai-baseurl">服务地址（Base URL）</label>
+                  <input class="input mono" id="st-ai-baseurl" placeholder="留空使用提供商默认地址" spellcheck="false" autocomplete="off" />
+                  <div class="hint" id="st-ai-baseurl-hint">—</div>
+                </div>
+                <div class="field full">
+                  <label for="st-ai-key">API Key</label>
+                  <input class="input mono" id="st-ai-key" type="password" placeholder="粘贴 API Key" spellcheck="false" autocomplete="new-password" />
+                  <div class="hint" id="st-ai-key-state">尚未保存</div>
+                </div>
+              </div>
+              <div class="row" style="margin-top: 12px">
+                <button class="btn primary" id="st-ai-save">保存配置</button>
+                <button class="btn" id="st-ai-test">测试连接</button>
+                <button class="btn ghost" id="st-ai-clear-key">清除 API Key</button>
+                <button class="btn ghost" id="st-ai-open">打开 AI 助手</button>
+              </div>
+              <div class="settings-note" id="st-ai-result">尚未测试。</div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">命令执行审批</div>
+                  <div class="card-sub">AI 要执行命令时必须先经过审批，审批方式在这里设置</div>
+                </div>
+              </div>
+              <div class="ai-approval-grid" id="st-ai-approval">
+                <label class="ai-approval-item" data-value="manual">
+                  <input type="radio" name="st-ai-approval" value="manual" />
+                  <span class="ai-approval-name">手动审批</span>
+                  <span class="ai-approval-desc">每条命令都由你点「允许」才执行，最稳妥（默认）</span>
+                </label>
+                <label class="ai-approval-item" data-value="assistant">
+                  <input type="radio" name="st-ai-approval" value="assistant" />
+                  <span class="ai-approval-name">助手审批</span>
+                  <span class="ai-approval-desc">由 AI 判断风险：只读查询自动放行，改动类与服务重启仍需你确认</span>
+                </label>
+                <label class="ai-approval-item" data-value="none">
+                  <input type="radio" name="st-ai-approval" value="none" />
+                  <span class="ai-approval-name">无需审批</span>
+                  <span class="ai-approval-desc">命令直接执行，不再询问；适合自己的测试机，请谨慎使用</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">AI 助手窗口置顶</div>
+                  <div class="card-sub">置顶后窗口始终显示在其他程序之上，也可在窗口标题栏上切换</div>
+                </div>
+                <button class="switch" id="st-ai-pinned" type="button"></button>
+              </div>
+              <div class="settings-note">
+                AI 助手只能操作应用内的资源：可列出已保存主机、已连接会话、面板管理与 FTP 连接，主动连接某台服务器、在会话里执行命令、查询面板（概览 / 网站 / 容器 / 数据库）、连接 FTP 列目录、读写云端备份；需要你确认时会弹选项让你选。它不能执行本机命令、不读写本机文件。所有命令都会记录到审计日志。
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="update">
+            <div class="settings-head">
+              <h1>更新</h1>
+              <p>自动检查 GitHub 仓库的最新发行版，发现新版本后可直接在应用内下载并安装。</p>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">当前版本</div>
+                  <div class="card-sub mono" id="st-current-version">—</div>
+                </div>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">本版更新</div>
+                  <ul class="changelog" id="st-changelog"><li>—</li></ul>
+                </div>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">启动时自动检查</div>
+                  <div class="card-sub">发现新版本时在标题栏显示提示点</div>
+                </div>
+                <button class="switch" id="st-update-auto" type="button" data-key="update.autoCheck"></button>
+              </div>
+              <div class="row" style="margin-top: 10px">
+                <button class="btn primary" id="st-check-update">立即检查</button>
+              </div>
+              <div class="settings-note" id="st-update-result">尚未检查。</div>
+              <div class="update-progress hidden" id="st-update-progress">
+                <div class="update-progress-track"><span id="st-update-progress-fill"></span></div>
+                <div class="update-progress-text" id="st-update-progress-text">0%</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="data">
+            <div class="settings-head">
+              <h1>数据</h1>
+              <p>导入、导出与审计。导出的备份使用独立口令加密，可用于迁移到其他设备。</p>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">导入 ~/.ssh/config</div>
+                  <div class="card-sub">解析 Host / HostName / Port / User / IdentityFile / ProxyJump</div>
+                </div>
+                <button class="btn" id="st-import-ssh">导入</button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">导出加密备份</div>
+                  <div class="card-sub">使用独立口令 + scrypt + AES-256-GCM</div>
+                </div>
+                <button class="btn" id="st-export">导出</button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">导入加密备份</div>
+                  <div class="card-sub">合并到当前保险库</div>
+                </div>
+                <button class="btn" id="st-import">导入</button>
+              </div>
+              <div class="card-row">
+                <div>
+                  <div class="card-title">数据目录</div>
+                  <div class="card-sub mono" id="st-userdata">—</div>
+                </div>
+                <button class="btn ghost" id="st-open-data">打开</button>
+              </div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">会话录制</div>
+                  <div class="card-sub">终端里开启录制后生成的本地 .cast 文件，可在此回放、导出或删除（含敏感内容，需解锁保险库）</div>
+                </div>
+                <div class="row">
+                  <button class="btn ghost" id="st-record-refresh">刷新</button>
+                </div>
+              </div>
+              <div id="st-records"><div class="record-empty">加载中…</div></div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">审计与命令记录</div>
+                  <div class="card-sub">读取本机 audit.log 并合并命令历史，可按时间与主机筛选；与上方会话录制结合可追溯完整操作</div>
+                </div>
+                <button class="btn ghost" id="st-audit-export">导出 CSV</button>
+              </div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="st-audit-from">开始日期</label>
+                  <input class="input mono" id="st-audit-from" type="date" />
+                </div>
+                <div class="field">
+                  <label for="st-audit-to">结束日期</label>
+                  <input class="input mono" id="st-audit-to" type="date" />
+                </div>
+                <div class="field">
+                  <label for="st-audit-host">主机 / 关键词</label>
+                  <input class="input" id="st-audit-host" placeholder="主机名或命令关键字" />
+                </div>
+              </div>
+              <label class="tunnel-save-row" style="margin: 8px 0">
+                <input type="checkbox" id="st-audit-commands" checked /> 包含命令历史
+              </label>
+              <button class="btn sm" id="st-audit-query">查询</button>
+              <div id="st-audit"><div class="record-empty">选择条件后点击查询</div></div>
+            </div>
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">重置客户端</div>
+                  <div class="card-sub">遇到显示异常或其他问题时可尝试此操作，将重新加载界面并清理运行缓存。重置客户端不会影响本地保存的数据：外观、字体、主机、凭据等均保留</div>
+                </div>
+                <button class="btn danger" id="st-reset-client">重置客户端</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="shortcuts">
+            <div class="settings-head">
+              <h1>快捷键</h1>
+              <p>主窗口内的常用操作。</p>
+            </div>
+            <div class="settings-card shortcut-card">
+              <div class="shortcut-row"><span>命令面板</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">K</span></span></div>
+              <div class="shortcut-row"><span>新建主机</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">T</span></span></div>
+              <div class="shortcut-row"><span>关闭当前标签</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">W</span></span></div>
+              <div class="shortcut-row"><span>切换标签</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">Tab</span></span></div>
+              <div class="shortcut-row"><span>终端搜索</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">F</span></span></div>
+              <div class="shortcut-row"><span>终端内查找</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">F</span></span></div>
+              <div class="shortcut-row"><span>复制 / 粘贴</span><span class="kbd-group"><span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">C / V</span></span></div>
+              <div class="shortcut-row"><span>重连当前标签</span><span class="kbd-group"><span class="kbd">F5</span></span></div>
+              <div class="shortcut-row"><span>关闭弹窗</span><span class="kbd-group"><span class="kbd">Esc</span></span></div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title">全局快捷键</div>
+                  <div class="card-sub">应用在后台时同样生效。点击右侧按键后按下新组合键即可重新录制；若被其它软件占用会提示失败</div>
+                </div>
+              </div>
+              <div class="shortcut-row">
+                <span>显示 / 隐藏迷你窗口</span>
+                <button class="shortcut-key" id="st-hotkey-mini" type="button" data-key="shortcuts.toggleMini">Control+Alt+Space</button>
+              </div>
+              <div class="shortcut-row">
+                <span>唤起主窗口</span>
+                <button class="shortcut-key" id="st-hotkey-main" type="button" data-key="shortcuts.showMain">Control+Alt+M</button>
+              </div>
+              <div class="card-sub" style="margin-top: 6px">录制时按 Esc 取消</div>
+            </div>
+          </section>
+
+          <section class="settings-section" data-section="about">
+            <div class="settings-head">
+              <h1>关于</h1>
+            </div>
+            <div class="settings-card">
+              <div class="about-brand">
+                <div class="brand-mark large">
+                  <img src="assets/logo.png" alt="文谶" />
+                </div>
+                <div>
+                  <div class="about-name" id="st-app-name">文谶SSH工作台</div>
+                  <div class="about-ver" id="st-app-version">—</div>
+                </div>
+              </div>
+              <div class="kv"><span>系统</span><b id="st-platform">—</b></div>
+              <div class="kv"><span>数据目录</span><b class="mono" id="st-about-userdata">—</b></div>
+              <div class="kv">
+                <span>仓库地址</span>
+                <b><a href="#" data-ext="https://github.com/XINYUCloud/wenchen-ssh">github.com/XINYUCloud/wenchen-ssh</a></b>
+              </div>
+              <div class="kv">
+                <span>官方网站</span>
+                <b><a href="#" data-ext="https://www.fohok.xin/">www.fohok.xin</a></b>
+              </div>
+              <div class="kv">
+                <span>反馈邮箱</span>
+                <b><a href="#" data-ext="mailto:ChenHank@fohok.xin">ChenHank@fohok.xin</a></b>
+              </div>
+              <div class="kv"><span>版权</span><b>© 2025 - 至今 文谶|FOHOK. 版权所有</b></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="confirm-title">确认操作</div>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" style="font-size: 12.5px; color: var(--text-2); line-height: 1.8"></p>
+        </div>
+        <div class="modal-foot">
+          <div class="spacer"></div>
+          <button class="btn" id="confirm-cancel">取消</button>
+          <button class="btn primary" id="confirm-ok">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-prompt">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="prompt-title">请输入</div>
+        </div>
+        <div class="modal-body">
+          <p id="prompt-message" style="font-size: 12px; color: var(--text-3); line-height: 1.7; margin-bottom: 12px"></p>
+          <div class="field">
+            <label id="prompt-label" for="prompt-input">值</label>
+            <input class="input" id="prompt-input" autocomplete="off" />
+            <div class="hint" id="prompt-hint"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <div class="spacer"></div>
+          <button class="btn" id="prompt-cancel">取消</button>
+          <button class="btn primary" id="prompt-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-player">
+      <div class="modal player-modal">
+        <div class="modal-head">
+          <div class="modal-title" id="player-title">会话回放</div>
+          <div class="spacer"></div>
+          <button class="btn ghost sm" id="player-close" type="button">关闭</button>
+        </div>
+        <div class="modal-body">
+          <div class="player-screen" id="player-screen"></div>
+          <div class="player-bar">
+            <button class="btn sm" id="player-toggle" type="button">暂停</button>
+            <span class="player-time" id="player-time">0:00 / 0:00</span>
+            <input type="range" id="player-seek" min="0" max="1000" value="0" step="1" />
+            <select class="select" id="player-speed" style="width: 92px">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+            </select>
+          </div>
+          <div class="card-sub" id="player-hint">回放包含键盘输入与终端输出；拖动进度条会快进到对应时间点</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>面板管理 · 文谶SSH工作台</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/panel.css" />
+  </head>
+  <body class="pn-body">
+    <div class="pn-shell">
+      <header class="pn-head">
+        <div class="pn-brand">
+          <img src="assets/logo.png" alt="" />
+          <span>面板管理</span>
+          <em>宝塔 / 1Panel</em>
+        </div>
+        <div class="pn-head-actions no-drag">
+          <button class="btn sm" id="pn-cloud-sync">云端同步</button>
+          <button class="btn sm" id="pn-add">添加面板</button>
+          <button class="pn-win" id="pn-min" aria-label="最小化">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <button class="pn-win close" id="pn-close" aria-label="关闭">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="pn-main">
+        <aside class="pn-side">
+          <div class="pn-list" id="pn-list"></div>
+          <div class="pn-side-foot" id="pn-side-foot">面板密钥以本地加密保存</div>
+        </aside>
+
+        <section class="pn-content">
+          <div class="pn-select-hint" id="pn-select-hint">从左侧选择面板开始管理</div>
+          <div class="pn-detail hidden" id="pn-detail">
+            <header class="pn-detail-head">
+              <div class="pn-title-box">
+                <span class="pn-dot" id="pn-status-dot"></span>
+                <div>
+                  <div class="pn-title" id="pn-title">—</div>
+                  <div class="pn-sub" id="pn-sub">—</div>
+                </div>
+              </div>
+              <div class="pn-detail-actions">
+                <button class="btn sm" id="pn-refresh">刷新</button>
+                <button class="btn sm" id="pn-edit">编辑</button>
+                <button class="btn sm danger" id="pn-delete">删除</button>
+              </div>
+            </header>
+            <nav class="pn-tabs" id="pn-tabs">
+              <div class="pn-tab-list">
+                <button class="pn-tab active" data-action="overview">概览</button>
+                <button class="pn-tab" data-action="sites">网站</button>
+                <button class="pn-tab" data-action="databases">数据库</button>
+                <button class="pn-tab" data-action="containers" id="pn-tab-containers">容器</button>
+              </div>
+              <button class="btn sm hidden" id="pn-new-site">＋ 新建网站</button>
+            </nav>
+            <div class="pn-view" id="pn-view"><div class="pn-loading">正在建立连接…</div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ 添加 / 编辑面板 ============ -->
+    <div class="modal-backdrop" id="modal-panel-form">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="pf-title">添加面板</div>
+            <div class="modal-sub">通过面板开放接口连接，密钥仅保存在本地加密保险库</div>
+          </div>
+          <button class="icon-btn" data-close="modal-panel-form">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>面板类型</label>
+            <div class="pf-types" id="pf-types">
+              <button class="pf-type active" data-type="baota" type="button">
+                <strong>宝塔面板</strong><span>API 接口密钥签名</span>
+              </button>
+              <button class="pf-type" data-type="onepanel" type="button">
+                <strong>1Panel</strong><span>API Key 签名头</span>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-name">名称</label>
+            <input class="input" id="pf-name" placeholder="如：生产服务器（可留空）" autocomplete="off" />
+          </div>
+          <div class="pf-row">
+            <div class="field grow">
+              <label for="pf-host">地址</label>
+              <input class="input" id="pf-host" placeholder="IP 或域名" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field narrow">
+              <label for="pf-port">端口</label>
+              <input class="input" id="pf-port" type="number" min="1" max="65535" placeholder="8888" />
+            </div>
+            <label class="pf-check"><input type="checkbox" id="pf-tls" /><span>使用 HTTPS</span></label>
+          </div>
+          <div class="field">
+            <label for="pf-key">接口密钥</label>
+            <input class="input" id="pf-key" type="password" placeholder="宝塔：面板设置 → API 接口 / 1Panel：用户菜单 → API 接口" autocomplete="off" />
+            <div class="hint" id="pf-key-hint"></div>
+          </div>
+          <div class="field">
+            <label for="pf-note">备注</label>
+            <input class="input" id="pf-note" placeholder="可留空" autocomplete="off" />
+          </div>
+          <div class="pf-test-result" id="pf-test-result"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="pf-test">测试连接</button>
+          <div class="pf-spacer"></div>
+          <button class="btn" data-close="modal-panel-form">取消</button>
+          <button class="btn primary" id="pf-save">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 新建网站 ============ -->
+    <div class="modal-backdrop" id="modal-site-form">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">新建网站</div>
+            <div class="modal-sub" id="sf-sub">在所选面板上创建站点</div>
+          </div>
+          <button class="icon-btn" data-close="modal-site-form">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label for="sf-domain">域名</label>
+            <input class="input" id="sf-domain" placeholder="如 example.com" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="pf-row">
+            <div class="field narrow">
+              <label for="sf-port">端口</label>
+              <input class="input" id="sf-port" type="number" min="1" max="65535" value="80" />
+            </div>
+            <div class="field grow">
+              <label for="sf-version">PHP 版本</label>
+              <select class="input" id="sf-version"><option value="81">PHP-81</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sf-path">根目录<span class="pf-optional">留空则自动创建</span></label>
+            <input class="input" id="sf-path" placeholder="/www/wwwroot/example.com" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="sf-ps">备注</label>
+            <input class="input" id="sf-ps" placeholder="可留空" autocomplete="off" />
+          </div>
+          <div class="pf-test-result" id="sf-result"></div>
+        </div>
+        <div class="modal-foot">
+          <div class="pf-spacer"></div>
+          <button class="btn" data-close="modal-site-form">取消</button>
+          <button class="btn primary" id="sf-create">创建</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用确认 ============ -->
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="confirm-title">确认操作</div>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" style="font-size: 12.5px; color: var(--text-2); line-height: 1.8"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="confirm-cancel">取消</button>
+          <button class="btn primary" id="confirm-ok">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用输入 ============ -->
+    <div class="modal-backdrop" id="modal-prompt">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="prompt-title">请输入</div>
+        </div>
+        <div class="modal-body">
+          <p id="prompt-message" style="font-size: 12px; color: var(--text-3); line-height: 1.7; margin-bottom: 12px"></p>
+          <div class="field">
+            <label id="prompt-label" for="prompt-input">值</label>
+            <input class="input" id="prompt-input" autocomplete="off" />
+            <div class="hint" id="prompt-hint"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="prompt-cancel">取消</button>
+          <button class="btn primary" id="prompt-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/panel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: https:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>文谶SSH工作台</title>
+    <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ============ 标题栏 ============ -->
+      <header class="titlebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="assets/logo.png" alt="文谶" />
+          </div>
+          <span class="brand-name">文谶SSH工作台</span>
+        </div>
+
+        <div class="titlebar-center"></div>
+
+        <div class="titlebar-right">
+          <button class="icon-btn" id="btn-panel-toggle" data-tip="侧边面板">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M15 4v16" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-cloud" data-tip="云端同步">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 18.5A4.5 4.5 0 0 1 7 9.6 5.7 5.7 0 0 1 18 10.4a4.1 4.1 0 0 1-.6 8.1z" />
+            </svg>
+            <span class="badge-dot hidden" id="cloud-dot"></span>
+          </button>
+          <button class="icon-btn" id="btn-panels" data-tip="面板管理">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" />
+              <path d="M7 7.5h.01M7 16.5h.01" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-ftp" data-tip="FTP 文件管理">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17z" />
+              <path d="M8 14h8" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-sftp" data-tip="SFTP 文件传输（双栏）">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6.5h6.5v11H4zM13.5 6.5H20v11h-6.5z" />
+              <path d="M10.5 12h3M12.5 10.5l1.5 1.5-1.5 1.5" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-ai" data-tip="AI 助手">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17l-1.9-4.8L5.2 10.3l4.9-1.9z" />
+              <path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-mini" data-tip="迷你窗口">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" /><rect x="12" y="11" width="7" height="7" rx="1.5" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-update" data-tip="检查更新">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M4.5 17v2A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-2" />
+            </svg>
+            <span class="badge-dot hidden" id="update-dot"></span>
+          </button>
+          <button class="avatar" id="avatar" data-tip="账户与设置">
+            <span id="avatar-fallback">文</span>
+          </button>
+          <div class="window-controls">
+            <button id="win-min" aria-label="最小化">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
+            </button>
+            <button id="win-max" aria-label="最大化">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="1.5" /></svg>
+            </button>
+            <button id="win-close" class="close" aria-label="关闭">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============ 工作区 ============ -->
+      <div class="workspace">
+        <!-- 左侧栏 -->
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-head">
+            <div class="sidebar-title">连接</div>
+            <div class="sidebar-actions">
+              <button class="mini-btn" id="btn-new-group" data-tip="新建分组">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                  <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+                </svg>
+              </button>
+              <button class="mini-btn" id="btn-import-ssh" data-tip="导入 ~/.ssh/config">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" />
+                </svg>
+              </button>
+              <button class="mini-btn primary" id="btn-new-host" data-tip="新建主机">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />
+            </svg>
+            <input id="host-search" type="text" placeholder="搜索主机 / 地址 / 标签" spellcheck="false" />
+          </div>
+
+          <div class="host-list" id="host-list"></div>
+        </aside>
+
+        <!-- 终端主区 -->
+        <main class="main">
+          <div class="tabs" id="tabs">
+            <button class="tab-new" id="tab-new" data-tip="新建主机">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <button class="tab-broadcast" id="btn-broadcast" type="button" data-tip="多会话广播输入">广播</button>
+            <div class="split-switch" id="split-switch" data-tip="单屏 / 2 / 3 / 4 屏，拖拽交换位置">
+              <button type="button" data-split="1" class="active" data-tip="单屏">1</button>
+              <button type="button" data-split="2" data-tip="左右分屏">2</button>
+              <button type="button" data-split="3" data-tip="三屏">3</button>
+              <button type="button" data-split="4" data-tip="四屏网格">4</button>
+            </div>
+          </div>
+
+          <div class="snippet-bar hidden" id="snippet-bar"></div>
+
+          <div class="terminal-area" id="terminal-area">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-inner"></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 右侧面板 -->
+        <aside class="right-panel" id="right-panel">
+          <div class="panel-inner">
+            <div class="panel-tabs" id="panel-tabs">
+              <button class="panel-tab active" data-panel="monitor" data-tip="资源监控">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5" /></svg>
+              </button>
+              <button class="panel-tab" data-panel="sftp" data-tip="SFTP 文件">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" /><path d="M14 3.5v4h4" /></svg>
+              </button>
+              <button class="panel-tab" data-panel="tunnels" data-tip="端口转发">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4" /><circle cx="18" cy="6" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8.2 7.2 10.7 16M15.8 7.2 13.3 16M8.4 6h7.2" /></svg>
+              </button>
+              <button class="panel-tab" data-panel="snippets" data-tip="快捷片段">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8 4 12l4.5 4M15.5 8l4.5 4-4.5 4M13.5 5l-3 14" /></svg>
+              </button>
+              <button class="panel-tab" data-panel="history" data-tip="命令历史">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+              </button>
+              <button class="panel-tab" data-panel="logs" data-tip="审计日志">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+              </button>
+            </div>
+
+            <div class="panel-head">
+              <h3 id="panel-title">资源监控</h3>
+              <div class="grow"></div>
+              <button class="panel-hint" id="panel-alert-hint" type="button" data-tip="在设置中调整告警阈值">阈值 90/90/85</button>
+              <button class="mini-btn" id="panel-close" data-tip="收起面板">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+
+            <div class="panel-content" id="panel-content">
+              <!-- 监控 -->
+              <section class="panel-view active" id="panel-monitor">
+                <div id="monitor-body">
+                  <div class="panel-empty">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 12h4l2.5-6 4 12L16 12h5" /></svg>
+                    连接主机后显示 CPU、内存、磁盘与负载
+                  </div>
+                </div>
+              </section>
+
+              <!-- SFTP -->
+              <section class="panel-view" id="panel-sftp">
+                <div id="sftp-body">
+                  <div class="panel-empty">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" /><path d="M14 3.5v4h4" /></svg>
+                    连接主机后浏览远程文件
+                  </div>
+                </div>
+              </section>
+
+              <!-- 隧道 -->
+              <section class="panel-view" id="panel-tunnels">
+                <div id="tunnels-body">
+                  <div class="panel-empty">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="6" r="2.4" /><circle cx="18" cy="6" r="2.4" /><circle cx="12" cy="18" r="2.4" /><path d="M8.2 7.2 10.7 16M15.8 7.2 13.3 16M8.4 6h7.2" /></svg>
+                    连接主机后可创建本地 / 远程 / 动态转发
+                  </div>
+                </div>
+              </section>
+
+              <!-- 片段 -->
+              <section class="panel-view" id="panel-snippets">
+                <div id="snippets-body"></div>
+              </section>
+
+              <!-- 历史 -->
+              <section class="panel-view" id="panel-history">
+                <div id="history-body"></div>
+              </section>
+
+              <!-- 日志 -->
+              <section class="panel-view" id="panel-logs">
+                <div id="logs-body"></div>
+              </section>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============ 主机编辑弹窗 ============ -->
+    <div class="modal-backdrop" id="modal-host">
+      <div class="modal wide">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="host-modal-title">新建主机</div>
+            <div class="modal-sub">凭据将使用系统凭据保护（DPAPI）加密后保存在本地</div>
+          </div>
+          <button class="icon-btn" data-close="modal-host">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form class="host-form" id="host-form" autocomplete="off">
+            <input type="hidden" id="hf-id" />
+            <div class="form-tabs" id="host-form-tabs">
+              <button type="button" class="form-tab active" data-ftab="basic">基本</button>
+              <button type="button" class="form-tab" data-ftab="auth">认证</button>
+              <button type="button" class="form-tab" data-ftab="advanced">高级</button>
+            </div>
+
+            <div class="form-section active" data-fsection="basic">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="hf-name">名称</label>
+                  <input class="input" id="hf-name" placeholder="生产环境 · web-01" maxlength="80" />
+                </div>
+                <div class="field">
+                  <label for="hf-group">分组</label>
+                  <select class="select" id="hf-group"></select>
+                </div>
+              </div>
+              <div class="form-grid three">
+                <div class="field full">
+                  <label for="hf-host">主机地址</label>
+                  <input class="input mono" id="hf-host" placeholder="192.168.1.10 或 example.com" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="hf-port">端口</label>
+                  <input class="input mono" id="hf-port" type="number" min="1" max="65535" value="22" />
+                </div>
+                <div class="field">
+                  <label for="hf-user">用户名</label>
+                  <input class="input mono" id="hf-user" placeholder="root" spellcheck="false" />
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="hf-tags">标签（逗号分隔）</label>
+                  <input class="input" id="hf-tags" placeholder="prod, web, 香港" />
+                </div>
+                <div class="field">
+                  <label for="hf-note">备注</label>
+                  <input class="input" id="hf-note" placeholder="可选说明" maxlength="600" />
+                </div>
+              </div>
+              <label class="check-row" id="hf-favorite-row">
+                <span class="checkbox">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9 17l10.5-10.5" /></svg>
+                </span>
+                <span class="check-label">
+                  <span>收藏此主机</span>
+                  <span class="check-sub">置顶显示在“收藏”筛选与命令面板中</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="form-section" data-fsection="auth">
+              <div class="auth-options" id="auth-options">
+                <button type="button" class="auth-option active" data-auth="password">
+                  <div class="ao-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2.4" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" /></svg>
+                    密码
+                  </div>
+                  <div class="ao-sub">用户名 + 密码认证</div>
+                </button>
+                <button type="button" class="auth-option" data-auth="key">
+                  <div class="ao-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.6" /><path d="M10.6 10.6 20 20M17 17l-2 2M14.5 14.5 12 17" /></svg>
+                    私钥
+                  </div>
+                  <div class="ao-sub">OpenSSH / PEM 私钥</div>
+                </button>
+                <button type="button" class="auth-option" data-auth="agent">
+                  <div class="ao-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
+                    Agent
+                  </div>
+                  <div class="ao-sub">使用系统 ssh-agent</div>
+                </button>
+              </div>
+
+              <div id="auth-password" class="field">
+                <label for="hf-password">密码</label>
+                <div class="input-group">
+                  <input class="input" id="hf-password" type="password" placeholder="留空表示不修改已保存密码" autocomplete="new-password" />
+                  <button class="btn sm" type="button" id="hf-toggle-password">显示</button>
+                </div>
+                <div class="hint" id="hf-password-hint"></div>
+              </div>
+
+              <div id="auth-key" class="hidden">
+                <div class="field" style="margin-bottom: 13px">
+                  <label for="hf-keypath">私钥文件路径</label>
+                  <div class="input-group">
+                    <input class="input mono" id="hf-keypath" placeholder="C:\\Users\\you\\.ssh\\id_ed25519" spellcheck="false" />
+                    <button class="btn sm" type="button" id="hf-browse-key">浏览…</button>
+                  </div>
+                  <div class="hint">也可在下方直接粘贴私钥内容（只在本地加密保存）</div>
+                </div>
+                <div class="field" style="margin-bottom: 13px">
+                  <label for="hf-privatekey">私钥内容（可选）</label>
+                  <textarea class="textarea" id="hf-privatekey" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----&#10;留空表示不修改已保存私钥" spellcheck="false" rows="4"></textarea>
+                </div>
+                <div class="field">
+                  <label for="hf-passphrase">私钥口令（可选）</label>
+                  <input class="input" id="hf-passphrase" type="password" placeholder="留空表示不修改已保存口令" autocomplete="new-password" />
+                </div>
+              </div>
+
+              <div id="auth-agent" class="hidden">
+                <div class="cloud-note">
+                  Windows 客户端会连接 <b>OpenSSH Authentication Agent</b>（\\\\.\\pipe\\openssh-ssh-agent）。
+                  请先在“服务”中启动该服务，并用 <b>ssh-add</b> 添加私钥。
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section" data-fsection="advanced">
+              <div class="field">
+                <label>跳板机链（按顺序连接，最多 5 跳）</label>
+                <div class="row" style="gap: 6px">
+                  <select class="select" id="hf-jump-select" style="flex: 1"></select>
+                  <button class="btn sm" type="button" id="hf-jump-add">添加</button>
+                </div>
+                <div class="jump-list" id="hf-jump-list"></div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="hf-proxy-type">代理</label>
+                  <select class="select" id="hf-proxy-type">
+                    <option value="none">不使用</option>
+                    <option value="socks5">SOCKS5</option>
+                    <option value="http">HTTP CONNECT</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="hf-proxy-host">代理地址</label>
+                  <input class="input mono" id="hf-proxy-host" placeholder="127.0.0.1" spellcheck="false" />
+                </div>
+                <div class="field">
+                  <label for="hf-proxy-port">代理端口</label>
+                  <input class="input mono" id="hf-proxy-port" type="number" min="1" max="65535" placeholder="1080" />
+                </div>
+                <div class="field">
+                  <label for="hf-proxy-user">代理用户名（可选）</label>
+                  <input class="input" id="hf-proxy-user" spellcheck="false" />
+                </div>
+                <div class="field full">
+                  <label for="hf-proxy-pass">代理密码（可选）</label>
+                  <input class="input" id="hf-proxy-pass" type="password" autocomplete="new-password" />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="hf-timeout">连接超时（毫秒）</label>
+                  <input class="input mono" id="hf-timeout" type="number" min="3000" max="180000" value="20000" />
+                </div>
+                <div class="field">
+                  <label for="hf-keepalive">保活间隔（毫秒，0 关闭）</label>
+                  <input class="input mono" id="hf-keepalive" type="number" min="0" max="120000" value="30000" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="hf-startup">登录后自动执行命令（可选）</label>
+                <input class="input mono" id="hf-startup" placeholder="cd /var/www && ls -la" spellcheck="false" />
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-foot">
+          <button class="btn ghost" type="button" id="hf-test">测试连接</button>
+          <div class="spacer"></div>
+          <button class="btn" type="button" data-close="modal-host">取消</button>
+          <button class="btn primary" type="button" id="hf-save">保存主机</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 命令面板 ============ -->
+    <div class="modal-backdrop" id="modal-palette">
+      <div class="modal palette-modal">
+        <div class="palette-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          <input id="palette-input" placeholder="输入主机名称、地址，或搜索操作…" spellcheck="false" />
+          <span class="kbd">Esc</span>
+        </div>
+        <div class="palette-list" id="palette-list"></div>
+        <div class="palette-foot">
+          <span><span class="kbd">↑</span><span class="kbd">↓</span> 选择</span>
+          <span><span class="kbd">Enter</span> 执行</span>
+          <span style="margin-left: auto">文谶SSH工作台</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 片段变量 ============ -->
+    <div class="modal-backdrop" id="modal-snippet-vars">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="sv-title">填写片段变量</div>
+        </div>
+        <div class="modal-body">
+          <p class="card-sub" id="sv-hint" style="margin-bottom: 12px"></p>
+          <div id="sv-fields"></div>
+        </div>
+        <div class="modal-foot">
+          <div class="spacer"></div>
+          <button class="btn" type="button" id="sv-cancel">取消</button>
+          <button class="btn primary" type="button" id="sv-run">执行</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 云端同步 ============ -->
+    <div class="modal-backdrop" id="modal-cloud">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">云端加密同步</div>
+            <div class="modal-sub">端到端加密 · 服务端只保存密文</div>
+          </div>
+          <button class="icon-btn" data-close="modal-cloud">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="cloud-status-card" id="cloud-card">
+            <div class="cs-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5A4.5 4.5 0 0 1 7 9.6 5.7 5.7 0 0 1 18 10.4a4.1 4.1 0 0 1-.6 8.1z" /></svg>
+            </div>
+            <div>
+              <div class="cs-title" id="cloud-card-title">未登录账号</div>
+              <div class="cs-sub" id="cloud-card-sub">登录文谶账号或 X-GORB Account 后可加密备份</div>
+            </div>
+            <div class="cs-state" id="cloud-card-state"></div>
+          </div>
+          <div class="cloud-quota" id="cloud-quota">云端占用 —</div>
+
+          <div id="cloud-login-view">
+            <div class="cloud-note">
+              登录任一账号即可使用云端加密备份，账号授权统一在登录页完成。
+              应用为 Windows 公开客户端，<b>不保存账号密码</b>，令牌仅存本机系统凭据。
+            </div>
+            <div class="cloud-actions" style="margin-top: 14px">
+              <button class="btn primary" id="cloud-login-btn">打开登录页</button>
+              <button class="btn ghost" data-open-settings="cloud">云端地址设置</button>
+            </div>
+          </div>
+
+          <div id="cloud-sync-view" class="hidden">
+            <div class="cloud-actions">
+              <button class="btn primary" id="cloud-push">加密上传</button>
+              <button class="btn" id="cloud-pull-merge">拉取并合并</button>
+              <button class="btn" id="cloud-pull-replace">覆盖本地</button>
+              <button class="btn ghost" id="cloud-logout">退出登录</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 更新 ============ -->
+    <div class="modal-backdrop" id="modal-update">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">在线更新</div>
+            <div class="modal-sub" id="update-sub">与 GitHub Releases 最新发行版比较</div>
+          </div>
+          <button class="icon-btn" data-close="modal-update">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="update-version-row">
+            <div class="uv-box">
+              <div class="uv-label">当前版本</div>
+              <div class="uv-num" id="update-current">—</div>
+            </div>
+            <div class="uv-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 12h14M14 7l5 5-5 5" /></svg>
+            </div>
+            <div class="uv-box">
+              <div class="uv-label">最新版本</div>
+              <div class="uv-num" id="update-latest">—</div>
+            </div>
+          </div>
+          <div id="update-message" class="cloud-note" style="margin-top: 0">正在检查…</div>
+          <div class="update-progress hidden" id="update-progress">
+            <div class="update-progress-track"><span id="update-progress-fill"></span></div>
+            <div class="update-progress-text" id="update-progress-text">0%</div>
+          </div>
+          <div class="release-notes hidden" id="update-notes"></div>
+          <div class="cloud-actions" style="margin-top: 14px">
+            <button class="btn" id="update-recheck">重新检查</button>
+            <button class="btn primary hidden" id="update-open">下载更新</button>
+            <button class="btn hidden" id="update-full">完整安装包</button>
+            <button class="btn primary hidden" id="update-install">安装并退出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 批量执行 ============ -->
+    <div class="modal-backdrop" id="modal-bulk">
+      <div class="modal wide">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">批量执行</div>
+            <div class="modal-sub">在选中的多台主机上并发执行命令（最多 8 并发）</div>
+          </div>
+          <button class="icon-btn" data-close="modal-bulk">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row" style="margin-bottom: 7px">
+            <span class="field-label" style="flex: 1">目标主机</span>
+            <button class="btn sm ghost" id="bulk-select-all">全选</button>
+            <button class="btn sm ghost" id="bulk-select-none">清空</button>
+          </div>
+          <div class="bulk-hosts" id="bulk-hosts"></div>
+          <div class="field" style="margin-top: 12px">
+            <label for="bulk-command">命令</label>
+            <textarea class="textarea" id="bulk-command" rows="3" placeholder="uptime && df -h" spellcheck="false"></textarea>
+          </div>
+          <div class="bulk-results hidden" id="bulk-results"></div>
+        </div>
+        <div class="modal-foot">
+          <div class="spacer"></div>
+          <button class="btn" data-close="modal-bulk">关闭</button>
+          <button class="btn primary" id="bulk-run">开始执行</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 远程文件编辑 ============ -->
+    <div class="modal-backdrop" id="modal-editor">
+      <div class="modal wide editor-modal" style="height: min(680px, calc(100vh - 80px))">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="editor-title">编辑远程文件</div>
+            <div class="modal-sub" id="editor-path">—</div>
+          </div>
+          <button class="icon-btn" data-close="modal-editor">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="editor-meta">
+            <span id="editor-size">—</span>
+            <span>·</span>
+            <span>UTF-8</span>
+            <span style="margin-left: auto">Ctrl+S 保存</span>
+          </div>
+          <textarea class="code-editor" id="editor-content" spellcheck="false"></textarea>
+        </div>
+        <div class="modal-foot">
+          <div class="spacer"></div>
+          <button class="btn" data-close="modal-editor">取消</button>
+          <button class="btn primary" id="editor-save">保存到远程</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用确认 ============ -->
+    <div class="modal-backdrop" id="modal-confirm">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="confirm-title">确认操作</div>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-message" style="font-size: 12.5px; color: var(--text-2); line-height: 1.8"></p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="confirm-cancel">取消</button>
+          <button class="btn primary" id="confirm-ok">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 通用输入 ============ -->
+    <div class="modal-backdrop" id="modal-prompt">
+      <div class="modal narrow">
+        <div class="modal-head">
+          <div class="modal-title" id="prompt-title">请输入</div>
+        </div>
+        <div class="modal-body">
+          <p id="prompt-message" style="font-size: 12px; color: var(--text-3); line-height: 1.7; margin-bottom: 12px"></p>
+          <div class="field">
+            <label id="prompt-label" for="prompt-input">值</label>
+            <input class="input" id="prompt-input" autocomplete="off" />
+            <div class="hint" id="prompt-hint"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" id="prompt-cancel">取消</button>
+          <button class="btn primary" id="prompt-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 锁定屏 ============ -->
+    <div class="lock-screen hidden" id="lock-screen">
+      <div class="lock-card">
+        <div class="lock-mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2.4" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" /></svg>
+        </div>
+        <h2>保险库已锁定</h2>
+        <p id="lock-desc">输入主密码解锁本地加密的主机凭据。</p>
+        <div class="field">
+          <input class="input" id="lock-password" type="password" placeholder="主密码" autocomplete="current-password" />
+        </div>
+        <div class="lock-error" id="lock-error"></div>
+        <button class="btn primary lg" id="lock-unlock" style="width: 100%">解锁</button>
+      </div>
+    </div>
+
+    <!-- ============ 快速连接浮层 ============ -->
+    <div class="quick-connect hidden" id="quick-connect">
+      <div class="qc-panel">
+        <input
+          id="qc-input"
+          type="text"
+          placeholder="输入主机名称 / 地址模糊匹配，或 user@host:port 后回车"
+          spellcheck="false"
+          autocomplete="off"
+        />
+        <div class="qc-list" id="qc-list"></div>
+        <div class="qc-hint">↑↓ 选择 · Enter 连接 · Esc 关闭 · Ctrl+P 随时唤起</div>
+      </div>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+    <script src="../node_modules/@xterm/addon-search/lib/addon-search.js"></script>
+    <script src="../node_modules/@xterm/addon-unicode11/lib/addon-unicode11.js"></script>
+    <script src="../node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/panels.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

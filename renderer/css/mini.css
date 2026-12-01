@@ -1,0 +1,350 @@
+* {
+  box-sizing: border-box;
+}
+
+.mini-body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  user-select: none;
+  border-radius: 12px;
+}
+
+.mini-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-1);
+  overflow: hidden;
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 38px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+.mini-head button {
+  -webkit-app-region: no-drag;
+}
+
+#mini-back {
+  margin-left: -8px;
+}
+
+.mini-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.mini-brand img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
+.mini-brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-actions {
+  display: flex;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.mini-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.mini-icon:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.mini-icon.on {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.mini-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 10px 6px;
+  padding: 0 9px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-4);
+}
+
+.mini-search:focus-within {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.mini-search input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.mini-search input::placeholder {
+  color: var(--text-4);
+}
+
+.mini-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 6px 8px;
+}
+
+.mini-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mini-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+  background-color: var(--surface-3);
+}
+
+.mini-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-item:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.mini-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.mini-dot.on {
+  background: var(--ok);
+}
+
+.mini-dot.connecting {
+  background: var(--warn);
+  animation: pulse-dot 1.2s infinite;
+}
+
+.mini-dot.error {
+  background: var(--danger);
+}
+
+.mini-item.busy {
+  opacity: 0.75;
+}
+
+.mini-meta {
+  min-width: 0;
+  flex: 1;
+  /* 名称/地址必须纵向堆叠：此前是行内元素，会粘成「博客服务器root@45…」一串 */
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mini-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-addr {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-empty {
+  padding: 28px 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.mini-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.mini-foot > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-link {
+  padding: 3px 7px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mini-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ---------------- 内嵌终端 ---------------- */
+.mini-shell.in-term .mini-search,
+.mini-shell.in-term .mini-list {
+  display: none;
+}
+
+.mini-term {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 0 8px;
+  overflow: hidden;
+}
+
+.mini-term .xterm {
+  height: 100%;
+}
+
+/* ---------------- 迷你命令面板 ---------------- */
+.mini-palette {
+  position: absolute;
+  inset: 44px 8px 34px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-1);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.mini-palette input {
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.mini-palette-list {
+  flex: 1;
+  overflow: auto;
+  padding: 6px;
+}
+
+.mini-palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mini-palette-item.active,
+.mini-palette-item:hover {
+  background: var(--surface-2);
+}
+
+.mini-palette-title {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.mini-palette-sub {
+  font-size: 10.5px;
+  color: var(--text-4);
+}
+
+.mini-palette-empty {
+  padding: 18px 8px;
+  font-size: 11px;
+  color: var(--text-4);
+  text-align: center;
+}

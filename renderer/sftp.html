@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+    <title>SFTP 文件传输</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/sftp.css" />
+  </head>
+  <body data-window="sftp">
+    <div class="sftp-shell">
+      <header class="sftp-head drag">
+        <div class="sftp-brand">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h6l2 2.5h8V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+          </svg>
+          <span>SFTP</span>
+          <em id="sftp-sub">选择主机并连接</em>
+        </div>
+        <div class="sftp-head-actions no-drag">
+          <select class="input sm" id="sftp-host" data-tip="选择主机后自动连接"></select>
+          <button class="btn sm ghost hidden" id="sftp-disconnect">断开</button>
+          <button class="ftp-win" id="sftp-min" aria-label="最小化">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <button class="ftp-win close" id="sftp-close" aria-label="关闭">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="sftp-body">
+        <section class="pane" data-side="local">
+          <div class="pane-head">
+            <span class="pane-tag">本地</span>
+            <input class="input sm mono" id="local-path" spellcheck="false" />
+            <button class="btn sm ghost" id="local-up" data-tip="上级目录">↑</button>
+            <button class="btn sm ghost" id="local-refresh" data-tip="刷新">刷新</button>
+          </div>
+          <div class="pane-list" id="local-list"></div>
+        </section>
+
+        <div class="pane-mid">
+          <button class="btn sm" id="btn-upload" data-tip="上传选中的本地文件到远端当前目录">上传 →</button>
+          <button class="btn sm" id="btn-download" data-tip="下载选中的远端文件到本地当前目录">← 下载</button>
+          <div class="pane-mid-ops">
+            <button class="btn sm ghost" id="btn-remote-mkdir">新建文件夹</button>
+            <button class="btn sm ghost" id="btn-remote-rename">重命名</button>
+            <button class="btn sm ghost" id="btn-remote-chmod">权限</button>
+            <button class="btn sm ghost danger" id="btn-remote-delete">删除</button>
+          </div>
+        </div>
+
+        <section class="pane" data-side="remote">
+          <div class="pane-head">
+            <span class="pane-tag remote">远端</span>
+            <input class="input sm mono" id="remote-path" spellcheck="false" />
+            <button class="btn sm ghost" id="remote-up" data-tip="上级目录">↑</button>
+            <button class="btn sm ghost" id="remote-refresh" data-tip="刷新">刷新</button>
+          </div>
+          <div class="pane-list" id="remote-list"></div>
+        </section>
+      </div>
+
+      <footer class="sftp-foot">
+        <span id="sftp-status">未连接</span>
+        <div class="foot-right">
+          <button class="btn sm ghost" id="queue-toggle">传输队列 <em id="queue-count">0</em></button>
+        </div>
+      </footer>
+
+      <div class="sftp-queue hidden" id="sftp-queue"></div>
+    </div>
+
+    <div id="toast-host"></div>
+    <div id="context-menu-host"></div>
+
+    <script src="js/icons.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/sftp.js"></script>
+  </body>
+</html>
