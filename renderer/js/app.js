@@ -1315,6 +1315,7 @@
 
   // ---------------------------------------------------------------- 多会话广播
   let broadcastPending = false;
+  let broadcastQueue = [];
 
   function broadcastTargets() {
     if (!state.broadcast.on) return [];
@@ -1716,20 +1717,24 @@
       targets.forEach((t) => api.ssh.write(t.sessionId, data).catch(() => {}));
     };
     if (/[\r\n]/.test(data)) {
+      // 多行命令会按行送达，这里排队后只确认一次，避免重复弹窗或丢失续行
+      broadcastQueue.push(data);
       if (broadcastPending) return;
       broadcastPending = true;
       UI.confirmDialog({
         title: '广播执行确认',
-        message: '即将把这条命令同时发送到 ' + targets.length + ' 个终端：' + targets.map((t) => t.name).join('、'),
+        message: '即将把输入同时发送到 ' + targets.length + ' 个终端：' + targets.map((t) => t.name).join('、'),
         okText: '发送',
         danger: true,
       })
         .then((ok) => {
           broadcastPending = false;
-          if (ok) writeAll();
+          const items = broadcastQueue.splice(0);
+          if (ok) items.forEach((chunk) => targets.forEach((t) => api.ssh.write(t.sessionId, chunk).catch(() => {})));
         })
         .catch(() => {
           broadcastPending = false;
+          broadcastQueue.length = 0;
         });
       return;
     }

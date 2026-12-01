@@ -189,7 +189,14 @@
     const termSettings = (settings && settings.terminal) || {};
     // 输出通道：SSH 会话直接走 api.ssh，本地终端由调用方注入 write
     const writeRaw = options.write || ((d) => api.ssh.write(options.sessionId, d).catch(() => {}));
-    const send = (d) => (onInput ? onInput(d) : writeRaw(d));
+    // PTY 只把 CR 当作确认键；LF 在部分 shell（Windows OpenSSH / fish 等）不会执行命令。
+    // 统一把 CRLF / LF 归一化为 CR，避免多行命令粘贴后被拼接或完全不执行。
+    const send = (d) => {
+      const text = String(d ?? '').replace(/\r\n?/g, '\r').replace(/\n/g, '\r');
+      if (!text) return;
+      if (onInput) onInput(text);
+      else writeRaw(text);
+    };
 
     if (typeof window.Terminal !== 'function') {
       container.innerHTML =
@@ -317,34 +324,80 @@
       return true;
     });
 
-    term.onData((data) => {
-      // 回车前拦截（高危命令二次确认）：onGuard 返回 false 表示应用接管，
-      // 确认后会自行补发回车，取消时发 Ctrl+U 清行
-      if (onGuard && /[\r\n]/.test(data)) {
-        const line = currentInput.trim();
-        if (line && onGuard(line) === false) {
+    /**
+     * 命令行是否仍处于续行状态（shell 尚未执行，不会给出新的提示符）。
+     * 覆盖两种常见写法：行尾反斜杠续行、未闭合的引号（含 heredoc 正文）。
+     * 续行中的回车不能再被当成"一条命令结束"，否则历史与高危检测都会误判。
+     */
+    function isShellContinuation(line) {
+      const s = String(line || '');
+      let slashes = 0;
+      for (let i = s.length - 1; i >= 0 && s[i] === '\\'; i -= 1) slashes += 1;
+      if (slashes % 2 === 1) return true;
+      let single = false;
+      let double = false;
+      for (let i = 0; i < s.length; i += 1) {
+        const ch = s[i];
+        if (ch === '\\') {
+          i += 1;
+          continue;
+        }
+        if (ch === "'" && !double) single = !single;
+        else if (ch === '"' && !single) double = !double;
+      }
+      return single || double;
+    }
+
+    /** 按行分段处理输入：键盘 onData 与剪贴板粘贴共用，保证历史/拦截/续行判断一致。 */
+    function feed(data) {
+      const text = String(data ?? '')
+        .replace(/\r\n?/g, '\r')
+        .replace(/\n/g, '\r');
+      let pos = 0;
+      while (pos < text.length) {
+        const cr = text.indexOf('\r', pos);
+        const chunk = cr === -1 ? text.slice(pos) : text.slice(pos, cr + 1);
+        pos = cr === -1 ? text.length : cr + 1;
+        applyChunk(chunk);
+      }
+    }
+
+    function applyChunk(chunk) {
+      const hasEnter = chunk.endsWith('\r');
+      const body = hasEnter ? chunk.slice(0, -1) : chunk;
+
+      // 先累积行缓冲，回车时才能拿到"正在输入的完整命令"
+      for (const ch of body) {
+        if (ch === '\u007f' || ch === '\b') currentInput = currentInput.slice(0, -1);
+        else if (ch === '\u0003' || ch === '\u0015') currentInput = '';
+        else if (ch >= ' ' && currentInput.length < 2000) currentInput += ch;
+      }
+
+      if (hasEnter) {
+        const command = currentInput.trim();
+        // 回车前拦截（高危命令二次确认）：onGuard 返回 false 表示应用接管，
+        // 确认后会自行补发回车，取消时发 Ctrl+U 清行。续行中的回车不拦截。
+        if (command && !isShellContinuation(currentInput) && onGuard && onGuard(command) === false) {
           currentInput = '';
           return;
         }
       }
-      send(data);
-      // 捕获用户输入的行，用于命令历史
-      for (const ch of data) {
-        if (ch === '\r' || ch === '\n') {
+
+      send(chunk);
+
+      if (hasEnter) {
+        if (isShellContinuation(currentInput)) {
+          // 反斜杠续行 / 未闭合引号：shell 仍在等待后续输入，保留缓冲并记住换行
+          currentInput += '\n';
+        } else {
           const command = currentInput.trim();
           if (command && onCommand) onCommand(command);
           currentInput = '';
-        } else if (ch === '\u007f' || ch === '\b') {
-          currentInput = currentInput.slice(0, -1);
-        } else if (ch === '\u0003' || ch === '\u0015') {
-          currentInput = '';
-        } else if (ch === '\t') {
-          // 忽略补全
-        } else if (ch >= ' ' && ch !== '\u007f') {
-          if (currentInput.length < 2000) currentInput += ch;
         }
       }
-    });
+    }
+
+    term.onData((data) => feed(data));
 
     term.onSelectionChange(() => {
       if (termSettings.copyOnSelect && term.getSelection()) {
@@ -392,7 +445,8 @@
         });
         if (!ok) return;
       }
-      send(text);
+      // 与键盘输入走同一条链路：换行归一化、命令历史、高危拦截、续行判断全部生效
+      feed(text);
     }
 
     function openFind() {
