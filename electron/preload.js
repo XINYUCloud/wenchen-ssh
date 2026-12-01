@@ -206,7 +206,7 @@ contextBridge.exposeInMainWorld('wenchen', {
     list: (sessionId, dir) => invoke('ftp:list', sessionId, dir),
     cwd: (sessionId, dir) => invoke('ftp:cwd', sessionId, dir),
     mkdir: (sessionId, name) => invoke('ftp:mkdir', sessionId, name),
-    remove: (sessionId, name, isDir) => invoke('ftp:remove', sessionId, name, isDir),
+    remove: (sessionId, name, isDir, recursive) => invoke('ftp:remove', sessionId, name, isDir, recursive),
     rename: (sessionId, from, to) => invoke('ftp:rename', sessionId, from, to),
     upload: (sessionId, dir, localPaths) => invoke('ftp:upload', sessionId, dir, localPaths),
     chmod: (sessionId, path, mode) => invoke('ftp:chmod', sessionId, path, mode),

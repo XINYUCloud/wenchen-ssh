@@ -741,15 +741,29 @@
         return;
       }
       if (op === 'delete') {
+        const isDir = row.dataset.dir === '1';
         const ok = await UI.confirmDialog({
           title: '删除',
-          message: '确定删除 ' + name + ' 吗？该操作不可恢复。',
+          message: isDir
+            ? '确定删除目录 ' + name + ' 吗？\n\n目录内的所有文件和子目录会一并删除，且无法恢复。'
+            : '确定删除 ' + name + ' 吗？该操作不可恢复。',
           okText: '删除',
           danger: true,
         });
         if (!ok) return;
-        await api.ftp.remove(session.sessionId, full, row.dataset.dir === '1');
-        UI.toast('ok', '已删除');
+        if (session.deleting) return;
+        session.deleting = true;
+        try {
+          if (isDir) setStatusText('正在删除目录 ' + name + '（含子项）…');
+          const res = await api.ftp.remove(session.sessionId, full, isDir, isDir);
+          const count = (res && res.removed) || 1;
+          UI.toast('ok', isDir ? '已删除目录 ' + name + '（共 ' + count + ' 项）' : '已删除 ' + name);
+        } finally {
+          session.deleting = false;
+          if (isDir && state.sessions.get(state.selectedId) === session) {
+            setStatusText('已连接 · ' + session.path + ' · 双击打开 · 右键重命名/删除');
+          }
+        }
         loadSession(state.selectedId, session.path);
       }
     } catch (err) {

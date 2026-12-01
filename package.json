@@ -1,6 +1,6 @@
 {
   "name": "wenchen-ssh",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "description": "文谶SSH工作台",
   "main": "electron/main.js",
   "author": "Wenchen",

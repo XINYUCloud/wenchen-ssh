@@ -314,9 +314,43 @@ class FtpClient {
     return true;
   }
 
-  async remove(name, isDir) {
-    await this._command((isDir ? 'RMD ' : 'DELE ') + name, [250, 200]);
-    return true;
+  /**
+   * 删除文件或目录，返回 { removed }（删除的文件/目录数量）。
+   * FTP 的 RMD 只能删空目录，非空时服务器返回 550；显式递归时先清空内容再删目录。
+   */
+  async remove(name, isDir, recursive = false) {
+    const target = String(name || '');
+    if (!isDir) {
+      await this._command('DELE ' + target, [250, 200]);
+      return { removed: 1 };
+    }
+    try {
+      await this._command('RMD ' + target, [250, 200]);
+      return { removed: 1 };
+    } catch (err) {
+      // 只有「非空」这类 550 才值得递归；权限不足等错误直接抛出
+      if (!recursive || !(err instanceof FtpReplyError) || err.code !== 550) throw err;
+    }
+
+    const base = await this.pwd();
+    let rows = [];
+    try {
+      rows = await this.list(target);
+    } finally {
+      // list 的 CWD 回退会改变服务器当前目录，恢复后再用相对路径递归
+      if (base) await this.cwd(base).catch(() => {});
+    }
+
+    let removed = 0;
+    for (const row of rows) {
+      if (!row || !row.name) continue;
+      const sub = target.replace(/\/+$/, '') + '/' + row.name;
+      const result = await this.remove(sub, Boolean(row.dir), true);
+      removed += result.removed || 1;
+      if (base) await this.cwd(base).catch(() => {});
+    }
+    await this._command('RMD ' + target, [250, 200]);
+    return { removed: removed + 1 };
   }
 
   /** SITE CHMOD（部分服务器禁用了该命令，会返回 5xx） */
@@ -373,23 +407,27 @@ class FtpClient {
       }
     };
 
+    // 空目录的数据连接只返回 0 字节，此时 text 为空串——它是合法结果，不能当成"该级失败"。
     // 1) MLSD：带 type/size/modify，最准确
     let text = await run('MLSD', () => this._listing('MLSD', dir));
-    let rows = text ? this._parseListing(text) : null;
-    if (rows && (rows.length || !text.trim())) return rows;
+    if (text != null) {
+      const rows = this._parseListing(text);
+      if (rows.length || !String(text).trim()) return rows;
+    }
 
     // 2) LIST：老服务器只支持 LIST
     text = await run('LIST', () => this._listing('LIST', dir));
-    rows = text ? this._parseListing(text) : null;
-    if (rows && (rows.length || !text.trim())) return rows;
+    if (text != null) {
+      const rows = this._parseListing(text);
+      if (rows.length || !String(text).trim()) return rows;
+    }
 
     // 3) CWD + LIST：不接受带路径参数的服务器
     if (dir) {
       const ok = await run('CWD', () => this._command('CWD ' + dir, 250));
       if (ok) {
         text = await run('LIST', () => this._listing('LIST', ''));
-        rows = text ? this._parseListing(text) : null;
-        if (rows) return rows;
+        if (text != null) return this._parseListing(text);
       }
     }
 

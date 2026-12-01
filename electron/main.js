@@ -3528,10 +3528,9 @@ function registerIpc() {
     return true;
   });
 
-  handle('ftp:remove', async (event, sessionId, name, isDir) => {
+  handle('ftp:remove', async (event, sessionId, name, isDir, recursive) => {
     const session = ftpOf(sessionId);
-    await ftpRun(session, () => session.client.remove(String(name || ''), Boolean(isDir)));
-    return true;
+    return ftpRun(session, () => session.client.remove(String(name || ''), Boolean(isDir), Boolean(recursive)));
   });
 
   handle('ftp:rename', async (event, sessionId, from, to) => {
